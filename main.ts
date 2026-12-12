@@ -23,7 +23,7 @@
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildDossier, DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES } from './vendor/makefun-game.ts';
+import { buildDossier, DossierError } from './vendor/makefun-game.ts';
 import type { DossierCaps } from './vendor/makefun-game.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -36,16 +36,23 @@ if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
 }
 
-// Caps mirror the kit's scorer gate; the dossier text cap is the one that
-// shapes dossier.json bytes, the rest refuse an entry the scorer would
-// refuse anyway (too many or too large screenshots, an oversized game/).
+// Caps are the kit starter's scorer caps verbatim: only text_max_bytes
+// shapes dossier.json bytes; the rest refuse an entry the scorer would
+// refuse anyway (more than 4 screenshots or one over 256 KiB, more than
+// 993 entries in game/, over 48 MiB of game files, a path over 1000 bytes).
 const caps: DossierCaps = {
-  text_max_bytes: DOSSIER_MAX_BYTES,
-  screenshots: { max: DOSSIER_MAX_IMAGES, max_bytes: 262144 },
+  text_max_bytes: 163840,
+  screenshots: { max: 4, max_bytes: 262144 },
   game_max_files: 993,
   game_max_bytes: 50331648,
   game_path_max_bytes: 1000,
 };
 
-writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
-console.log('Lentera Akar dossier written to', join(out, 'dossier.json'));
+try {
+  writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
+  console.log('Lentera Akar dossier written to', join(out, 'dossier.json'));
+} catch (err) {
+  if (!(err instanceof DossierError)) throw err;
+  console.error(`main.ts: no dossier.json written: ${err.message}`);
+  process.exitCode = 1;
+}

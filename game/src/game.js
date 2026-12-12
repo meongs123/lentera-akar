@@ -429,17 +429,18 @@
   function setupShot(name) {
     shell.shot = name;
     if (name === 'cover') {
-      // Level II, autopilot stops just short of the dawn gate: exit, arc
-      // gate, live rails and a mostly-filled root map in one frame.
-      var lvl = 1;
+      // Level IV final corridor, a different moment from the arc-gate shot:
+      // autopilot drives the whole course, slips past the vertical arc
+      // gates and stops west of the last live rails with the dawn gate
+      // glowing at the right edge and a mostly-filled root map.
+      var lvl = 3;
       var parsed = LA.parseLevel(LA.LEVELS[lvl]);
-      var ex = parsed.exit.x + 0.5, ey = parsed.exit.y + 0.5;
-      autopilot(lvl, parsed.exit, 120 * 60, {
-        // via the last checkpoint so it approaches along the exit corridor
-        via: [parsed.checkpoints[1], parsed.checkpoints[parsed.checkpoints.length - 1]],
+      autopilot(lvl, { x: 19, y: 13 }, 120 * 90, {
+        // via the bottom checkpoint so it runs the final corridor eastward
+        // (the plain exit route drops in from the north and skips it)
+        via: [parsed.checkpoints[parsed.checkpoints.length - 1]],
         stopWhen: function (sim) {
-          return sim.litCheckpoints.size >= parsed.checkpoints.length &&
-            sim.pos.y > ey - 0.9 && Math.hypot(sim.pos.x - ex, sim.pos.y - ey) < 4.3;
+          return sim.pos.y > 12.4 && sim.pos.x > 19.55;
         },
       });
     } else if (name === 'arc') {
