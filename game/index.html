@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LENTERA AKAR — jangan sentuh rel berarus</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl"></canvas>
+  <div id="vignette"></div>
+
+  <!-- kiri-atas: timer / skor -->
+  <section id="panel-timer" class="glass" aria-label="Waktu dan skor">
+    <div id="timer-row">
+      <span id="timer">0:00.0</span>
+      <span id="badge-clean" class="badge">BERSIH</span>
+    </div>
+    <div id="timer-sub">
+      <span>par <b id="par">—</b></span>
+      <span class="dot">·</span>
+      <span>penalti <b id="penalty" class="warn">+0.0</b></span>
+      <span class="dot">·</span>
+      <span>zap <b id="zaps">0</b></span>
+    </div>
+    <div id="score-row"><span class="lbl">SKOR</span><span id="score">0</span></div>
+  </section>
+
+  <!-- kanan-atas: minimap -->
+  <section id="panel-map" aria-label="Peta akar">
+    <div id="map-frame">
+      <canvas id="minimap" width="168" height="126"></canvas>
+      <div id="map-label">PETA AKAR</div>
+    </div>
+    <div id="level-name">—</div>
+    <div id="hud-buttons">
+      <button id="btn-mute" class="icon-btn" title="Suara (M)" aria-label="Suara">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path id="mute-waves" d="M16 9c1.2 1.6 1.2 4.4 0 6M18.5 7c2 2.6 2 7.4 0 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <button id="btn-quality" class="icon-btn wide" title="Kualitas grafis" aria-label="Kualitas grafis">TINGGI</button>
+    </div>
+  </section>
+
+  <!-- bawah-tengah: getah + hint -->
+  <section id="panel-bottom">
+    <div id="sap" aria-label="Getah Pelindung">
+      <span class="sap-lbl">GETAH</span>
+      <span class="drop on" data-i="0"><svg viewBox="0 0 24 32"><path d="M12 2C12 2 4 14 4 20a8 8 0 0 0 16 0C20 14 12 2 12 2z"/></svg></span>
+      <span class="drop on" data-i="1"><svg viewBox="0 0 24 32"><path d="M12 2C12 2 4 14 4 20a8 8 0 0 0 16 0C20 14 12 2 12 2z"/></svg></span>
+      <span class="drop on" data-i="2"><svg viewBox="0 0 24 32"><path d="M12 2C12 2 4 14 4 20a8 8 0 0 0 16 0C20 14 12 2 12 2z"/></svg></span>
+      <span id="sap-key">E</span>
+      <span id="sap-timer"></span>
+    </div>
+    <div id="hint">tahan-klik tarik &nbsp;·&nbsp; WASD gerak &nbsp;·&nbsp; Shift presisi &nbsp;·&nbsp; Space rem &nbsp;·&nbsp; E getah &nbsp;·&nbsp; Esc jeda</div>
+  </section>
+
+  <div id="banner" class="hidden"><div id="banner-main"></div><div id="banner-sub"></div></div>
+  <div id="tutorial" class="hidden"></div>
+  <div id="preview-chip" class="hidden">Perhatikan siluet salurannya…</div>
+
+  <!-- MENU (tampil default) -->
+  <div id="menu" class="overlay">
+    <div class="card menu-card">
+      <div class="ornament"><span></span><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="4" fill="#ffcf7a"/><g stroke="#c9a45c" stroke-width="1.6" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></g></svg><span></span></div>
+      <h1>LENTERA&nbsp;AKAR</h1>
+      <p class="hook">jangan sentuh rel berarus — nyalakan gerbang fajar</p>
+      <p class="how">Tuntun lentera kunang-kunang lewat saluran akar &amp; batu. Rel kuningan menyengat (+3 dtk), gerbang busur melemparmu ke checkpoint (+6 dtk). Cepat itu bagus — presisi itu selamat. Getah (E) mengisolasi rel selama 4 detik.</p>
+      <div id="level-list">
+        <button class="level-btn sel" data-level="0"><span class="lv-no">I</span><span class="lv-name">Saluran Pertama</span><span class="lv-best">—</span></button>
+        <button class="level-btn" data-level="1"><span class="lv-no">II</span><span class="lv-name">Kabut di Akar</span><span class="lv-best">—</span></button>
+        <button class="level-btn" data-level="2"><span class="lv-no">III</span><span class="lv-name">Jalan Pintas</span><span class="lv-best">—</span></button>
+        <button class="level-btn" data-level="3"><span class="lv-no">IV</span><span class="lv-name">Kumparan Tua</span><span class="lv-best">—</span></button>
+        <button class="level-btn" data-level="4"><span class="lv-no">V</span><span class="lv-name">Gerbang Fajar</span><span class="lv-best">—</span></button>
+      </div>
+      <button id="btn-start" class="cta">Mulai</button>
+      <p class="controls">tahan-klik tarik · WASD · Shift presisi · Space rem · E getah · Esc jeda · M suara</p>
+    </div>
+  </div>
+
+  <!-- PAUSE -->
+  <div id="pause" class="overlay hidden">
+    <div class="card small-card">
+      <h2>Jeda</h2>
+      <p class="how">Kunang-kunangmu menunggu. Timer berhenti.</p>
+      <button id="btn-resume" class="cta">Lanjut</button>
+      <button id="btn-pause-retry" class="ghost">Ulang level</button>
+      <button id="btn-pause-menu" class="ghost">Menu</button>
+    </div>
+  </div>
+
+  <!-- COMPLETE -->
+  <div id="complete" class="overlay hidden">
+    <div class="card small-card">
+      <div class="ornament"><span></span><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 18a8 8 0 0 1 16 0z" fill="#ffcf7a"/><g stroke="#c9a45c" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v3M4.5 7l2 2M19.5 7l-2 2"/></g></svg><span></span></div>
+      <h2 id="complete-title">Gerbang Fajar Menyala</h2>
+      <div id="medal"></div>
+      <dl id="result">
+        <div><dt>Waktu</dt><dd id="r-time">—</dd></div>
+        <div><dt>Penalti</dt><dd id="r-penalty">—</dd></div>
+        <div><dt>Skor</dt><dd id="r-score">—</dd></div>
+        <div><dt>Terbaik</dt><dd id="r-best">—</dd></div>
+      </dl>
+      <button id="btn-next" class="cta">Level berikut</button>
+      <button id="btn-retry" class="ghost">Ulang</button>
+      <button id="btn-complete-menu" class="ghost">Menu</button>
+    </div>
+  </div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="src/levels.js"></script>
+<script src="src/sim.js"></script>
+<script src="src/render.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/hud.js"></script>
+<script src="src/game.js"></script>
+</body>
+</html>

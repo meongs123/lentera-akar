@@ -1,0 +1,155 @@
+/* LENTERA AKAR — HUD: kaca gelap hutan, kuningan, amber. Offline, font sistem. */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0a120d;
+  font-family:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,serif;color:#f2e7cf;
+  -webkit-user-select:none;user-select:none}
+#stage{position:relative;width:100%;height:100%;
+  background:radial-gradient(120% 90% at 50% 30%,#1d3325 0%,#12241a 45%,#08110c 100%)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#vignette{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(90% 80% at 50% 45%,transparent 55%,rgba(0,0,0,.45) 100%)}
+.hidden{display:none!important}
+.glass{background:linear-gradient(160deg,rgba(16,30,21,.82),rgba(9,18,13,.78));
+  border:1px solid rgba(201,164,92,.55);border-radius:10px;
+  box-shadow:0 4px 18px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,207,122,.18);
+  backdrop-filter:blur(3px)}
+button{font-family:inherit;cursor:pointer;color:inherit}
+
+/* ---- kiri-atas: timer ---- */
+#panel-timer{position:absolute;top:12px;left:12px;padding:8px 14px 9px;min-width:196px;pointer-events:none}
+#timer-row{display:flex;align-items:center;gap:10px}
+#timer{font-size:34px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.5px;
+  color:#ffe9bb;text-shadow:0 0 14px rgba(255,176,66,.45),0 2px 3px rgba(0,0,0,.6)}
+.badge{font-size:10px;letter-spacing:2px;padding:3px 7px;border-radius:20px;
+  color:#0d1a10;background:linear-gradient(180deg,#ffd98c,#e8a93d);font-weight:bold;
+  box-shadow:0 0 10px rgba(255,190,80,.5)}
+.badge.off{display:none}
+#timer-sub{margin-top:5px;font-size:13px;color:#cbbd97;font-variant-numeric:tabular-nums}
+#timer-sub b{color:#f2e7cf;font-weight:normal}
+#timer-sub .warn{color:#ff9d6b}
+#timer-sub .dot{opacity:.5;margin:0 2px}
+#score-row{margin-top:4px;display:flex;align-items:baseline;gap:8px}
+#score-row .lbl{font-size:10px;letter-spacing:3px;color:#c9a45c}
+#score{font-size:19px;color:#ffcf7a;font-variant-numeric:tabular-nums}
+
+/* ---- kanan-atas: minimap ---- */
+#panel-map{position:absolute;top:12px;right:12px;text-align:center}
+#map-frame{position:relative;padding:6px;border-radius:8px;
+  background:linear-gradient(160deg,#3a2c16,#241a0c 60%,#31240f);
+  border:1px solid #c9a45c;box-shadow:0 4px 18px rgba(0,0,0,.55),inset 0 0 0 2px rgba(0,0,0,.45)}
+#minimap{display:block;width:168px;height:126px;border-radius:4px;background:#0b1710}
+#map-label{position:absolute;left:0;right:0;bottom:9px;font-size:9px;letter-spacing:4px;
+  color:rgba(255,220,160,.85);text-shadow:0 1px 3px #000;pointer-events:none}
+#level-name{margin-top:6px;font-size:14px;font-style:italic;color:#e8d9b0;text-shadow:0 1px 4px #000}
+#hud-buttons{margin-top:6px;display:flex;gap:6px;justify-content:center}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:26px;
+  padding:0 7px;border-radius:6px;font-size:10px;letter-spacing:1.5px;color:#e8d9b0;
+  background:rgba(13,24,17,.8);border:1px solid rgba(201,164,92,.6)}
+.icon-btn:hover{border-color:#ffcf7a;color:#ffe9bb}
+.icon-btn.muted{opacity:.45}
+.icon-btn.muted #mute-waves{display:none}
+
+/* ---- bawah-tengah: getah + hint ---- */
+#panel-bottom{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);
+  text-align:center;pointer-events:none}
+#sap{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:24px;
+  background:linear-gradient(160deg,rgba(16,30,21,.82),rgba(9,18,13,.78));
+  border:1px solid rgba(201,164,92,.55);box-shadow:0 4px 16px rgba(0,0,0,.5)}
+.sap-lbl{font-size:10px;letter-spacing:3px;color:#c9a45c;margin-right:2px}
+.drop svg{width:15px;height:20px;display:block}
+.drop path{fill:rgba(120,110,80,.25);stroke:rgba(201,164,92,.5);stroke-width:1.4}
+.drop.on path{fill:#ffb03a;stroke:#ffe0a0;filter:drop-shadow(0 0 5px rgba(255,176,58,.8))}
+.drop.active path{fill:#ffd98c;stroke:#fff2cf}
+#sap-key{font-size:11px;border:1px solid rgba(201,164,92,.7);border-bottom-width:2px;
+  border-radius:4px;padding:1px 6px;color:#ffe9bb;background:rgba(0,0,0,.35)}
+#sap-timer{font-size:13px;color:#ffcf7a;font-variant-numeric:tabular-nums;min-width:34px;text-align:left}
+#hint{margin-top:6px;font-size:12px;color:rgba(232,217,176,.75);text-shadow:0 1px 4px #000;white-space:nowrap}
+
+/* ---- banner / tutorial / preview ---- */
+#banner{position:absolute;left:50%;top:21%;transform:translate(-50%,-50%);text-align:center;
+  pointer-events:none;transition:opacity .25s}
+#banner-main{font-size:42px;letter-spacing:1px;color:#ffe9bb;
+  text-shadow:0 0 22px rgba(255,176,66,.65),0 3px 6px rgba(0,0,0,.7)}
+#banner-sub{font-size:15px;font-style:italic;color:#e8d9b0;text-shadow:0 1px 5px #000}
+#banner.zap #banner-main{color:#ffd76b;text-shadow:0 0 26px rgba(255,220,80,.9),0 3px 6px #000}
+#banner.crash #banner-main{color:#ff9d6b;text-shadow:0 0 26px rgba(255,110,50,.85),0 3px 6px #000}
+#banner.good #banner-main{color:#c8ffb0;text-shadow:0 0 22px rgba(140,255,140,.6),0 3px 6px #000}
+#banner.arc #banner-main{color:#a8d8ff;text-shadow:0 0 22px rgba(110,190,255,.8),0 3px 6px #000}
+#tutorial{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);max-width:520px;
+  padding:8px 18px;border-radius:20px;text-align:center;font-size:15px;font-style:italic;
+  color:#ffe9bb;background:rgba(10,20,14,.85);border:1px solid rgba(201,164,92,.65);
+  box-shadow:0 4px 16px rgba(0,0,0,.5);pointer-events:none}
+#preview-chip{position:absolute;left:50%;top:14%;transform:translateX(-50%);
+  padding:7px 20px;border-radius:20px;font-size:15px;font-style:italic;letter-spacing:.5px;
+  color:#ffe9bb;background:rgba(10,20,14,.8);border:1px solid rgba(201,164,92,.65);pointer-events:none}
+
+/* ---- overlay / kartu ---- */
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(80% 80% at 50% 45%,rgba(6,12,8,.38),rgba(4,9,6,.78));z-index:5}
+.card{width:min(520px,92vw);max-height:94vh;overflow:auto;text-align:center;
+  padding:26px 34px 22px;border-radius:14px;
+  background:linear-gradient(165deg,rgba(22,40,28,.94),rgba(10,20,14,.96));
+  border:1px solid #c9a45c;
+  box-shadow:0 18px 50px rgba(0,0,0,.65),inset 0 0 0 3px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,207,122,.25)}
+.small-card{width:min(380px,92vw)}
+.ornament{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:8px}
+.ornament span{height:1px;width:90px;background:linear-gradient(90deg,transparent,#c9a45c)}
+.ornament span:last-child{background:linear-gradient(90deg,#c9a45c,transparent)}
+h1{font-size:44px;font-weight:normal;letter-spacing:5px;color:#ffe9bb;
+  text-shadow:0 0 26px rgba(255,176,66,.5)}
+h2{font-size:27px;font-weight:normal;letter-spacing:2px;color:#ffe9bb;
+  text-shadow:0 0 18px rgba(255,176,66,.45)}
+.hook{margin-top:4px;font-size:16px;font-style:italic;color:#ffcf7a}
+.how{margin:14px auto 4px;font-size:14.5px;line-height:1.55;color:#ddd0ac;max-width:440px}
+.controls{margin-top:12px;font-size:12px;color:rgba(203,189,151,.8)}
+#level-list{margin:16px 0 6px;display:flex;flex-direction:column;gap:7px}
+.level-btn{display:flex;align-items:center;gap:14px;width:100%;padding:9px 16px;border-radius:9px;
+  text-align:left;font-size:16px;color:#f2e7cf;
+  background:linear-gradient(160deg,rgba(38,62,44,.65),rgba(16,30,21,.65));
+  border:1px solid rgba(201,164,92,.4);transition:border-color .15s,background .15s}
+.level-btn:hover{border-color:#ffcf7a}
+.level-btn.sel{border-color:#ffcf7a;background:linear-gradient(160deg,rgba(84,60,22,.75),rgba(38,44,24,.75));
+  box-shadow:0 0 14px rgba(255,176,66,.25)}
+.level-btn.locked{opacity:.42;cursor:default}
+.lv-no{font-size:13px;letter-spacing:1px;color:#c9a45c;width:26px;text-align:center}
+.lv-name{flex:1}
+.lv-best{font-size:13px;color:#ffcf7a;font-variant-numeric:tabular-nums}
+.lv-medal{font-size:11px;letter-spacing:1.5px;color:#ffe9bb}
+.cta{display:block;width:100%;margin-top:14px;padding:12px;border:none;border-radius:9px;
+  font-size:19px;letter-spacing:3px;color:#2a1a05;font-weight:bold;
+  background:linear-gradient(180deg,#ffd98c,#e8a93d 55%,#c9822a);
+  box-shadow:0 6px 20px rgba(232,169,61,.35),inset 0 1px 0 #fff2cf}
+.cta:hover{filter:brightness(1.08)}
+.ghost{display:block;width:100%;margin-top:9px;padding:9px;border-radius:9px;font-size:15px;
+  letter-spacing:1.5px;color:#e8d9b0;background:transparent;border:1px solid rgba(201,164,92,.55)}
+.ghost:hover{border-color:#ffcf7a;color:#ffe9bb}
+#medal{margin:10px 0 2px;font-size:15px;letter-spacing:3px;color:#ffcf7a;min-height:20px}
+#result{margin:12px auto 4px;max-width:300px}
+#result div{display:flex;justify-content:space-between;padding:6px 4px;
+  border-bottom:1px solid rgba(201,164,92,.25);font-size:16px}
+#result dt{color:#cbbd97;font-style:italic}
+#result dd{color:#ffe9bb;font-variant-numeric:tabular-nums}
+
+/* ---- layar sempit / 768x480 ---- */
+@media (max-width:820px),(max-height:540px){
+  #timer{font-size:27px}
+  #panel-timer{min-width:164px;padding:6px 11px 7px}
+  #timer-sub{font-size:12px}
+  #score{font-size:16px}
+  #minimap{width:126px;height:94px}
+  #level-name{font-size:12.5px}
+  #hint{font-size:11px}
+  #banner-main{font-size:33px}
+  #tutorial{bottom:66px;font-size:13.5px;max-width:86vw}
+  h1{font-size:29px;letter-spacing:3px}
+  h2{font-size:22px}
+  .card{width:min(472px,94vw);padding:13px 22px 12px;overflow:hidden}
+  .ornament{margin-bottom:3px}
+  .hook{font-size:14px}
+  .how{font-size:12.5px;line-height:1.42;margin-top:8px}
+  #level-list{margin:10px 0 2px;gap:5px}
+  .level-btn{padding:5px 13px;font-size:14px}
+  .cta{padding:8px;font-size:16px;margin-top:9px}
+  .ghost{padding:6px;margin-top:6px;font-size:13.5px}
+  .controls{display:none}
+}
