@@ -16,7 +16,7 @@
   }
   function fmtScore(v) {
     v = Math.round(num(v, 0));
-    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   }
 
   LA.createHud = function (callbacks) {
@@ -71,7 +71,7 @@
       setText(el.par, 'par', isFinite(par) ? fmtTime(par) : '—');
       setText(el.penalty, 'penalty', '+' + num(sim.penalty, 0).toFixed(1));
       setText(el.zaps, 'zaps', String(Math.round(num(sim.zaps, 0))));
-      setText(el.score, 'score', fmtScore(num(sim.score, 0)));
+      setText(el.score, 'score', fmtScore(sim.started === false ? 0 : num(sim.score, 0)));
       if (el.badge) el.badge.classList.toggle('off', sim.clean === false || num(sim.zaps, 0) > 0);
       setText(el.levelName, 'level', meta.levelName || sim.levelName || '');
 
@@ -81,7 +81,7 @@
         d.classList.toggle('on', i < charges);
         d.classList.toggle('active', prot > 0 && i === charges); // tetes yang sedang dipakai
       });
-      setText(el.sapTimer, 'sap', prot > 0 ? prot.toFixed(1) + ' dtk' : '');
+      setText(el.sapTimer, 'sap', prot > 0 ? prot.toFixed(1) + 's' : '');
     }
 
     /* ---------- minimap: hanya tile terungkap fog ---------- */
@@ -172,20 +172,51 @@
         mapCtx.lineWidth = Math.max(1, ts * 0.22);
       });
 
-      // checkpoint / pod terungkap (bila tidak tergambar sebagai tile)
-      function marker(p, color, r) {
+      // Checkpoint silhouettes are always faintly visible through the fog;
+      // pods only once revealed. The dawn gate (exit) always shows in gold
+      // so the goal is never a mystery.
+      function marker(p, color, r, always, faintColor) {
         var q = posOf(p);
         if (!q || !isFinite(q.x)) return;
         if (q.x % 1 === 0) q.x += 0.5;
         if (q.y % 1 === 0) q.y += 0.5;
-        if (!revealed(sim, parsed, Math.floor(q.x), Math.floor(q.y))) return;
-        mapCtx.fillStyle = color;
+        var seen = revealed(sim, parsed, Math.floor(q.x), Math.floor(q.y));
+        if (!seen && !always) return;
+        mapCtx.fillStyle = seen ? color : (faintColor || color);
         mapCtx.beginPath();
         mapCtx.arc(ox + q.x * ts, oy + q.y * ts, r, 0, 6.2832);
         mapCtx.fill();
+        if (!seen && always) {
+          mapCtx.strokeStyle = faintColor || color;
+          mapCtx.lineWidth = 1;
+          mapCtx.beginPath();
+          mapCtx.arc(ox + q.x * ts, oy + q.y * ts, r + 1.8, 0, 6.2832);
+          mapCtx.stroke();
+        }
       }
-      (parsed.checkpoints || []).forEach(function (c) { marker(c, '#ffd98c', Math.max(1.4, ts * 0.26)); });
+      (parsed.checkpoints || []).forEach(function (c) {
+        marker(c, '#ffd98c', Math.max(1.4, ts * 0.26), true, 'rgba(255,217,140,0.38)');
+      });
       (parsed.pods || []).forEach(function (p) { marker(p, '#ffb03a', Math.max(1.2, ts * 0.2)); });
+      if (parsed.exit) {
+        var eq = posOf(parsed.exit);
+        if (eq && isFinite(eq.x)) {
+          if (eq.x % 1 === 0) eq.x += 0.5;
+          if (eq.y % 1 === 0) eq.y += 0.5;
+          var exx = ox + eq.x * ts, eyy = oy + eq.y * ts;
+          var er = Math.max(2.4, ts * 0.42) + Math.sin(pulse * 1.6) * 0.5;
+          var egrad = mapCtx.createRadialGradient(exx, eyy, 0, exx, eyy, er * 2.6);
+          egrad.addColorStop(0, 'rgba(255,217,140,0.9)');
+          egrad.addColorStop(1, 'rgba(255,176,58,0)');
+          mapCtx.fillStyle = egrad;
+          mapCtx.beginPath(); mapCtx.arc(exx, eyy, er * 2.6, 0, 6.2832); mapCtx.fill();
+          mapCtx.fillStyle = '#ffd98c';
+          mapCtx.beginPath(); mapCtx.arc(exx, eyy, er * 0.62, 0, 6.2832); mapCtx.fill();
+          mapCtx.strokeStyle = '#e8b93e';
+          mapCtx.lineWidth = 1.4;
+          mapCtx.beginPath(); mapCtx.arc(exx, eyy, er, 0, 6.2832); mapCtx.stroke();
+        }
+      }
 
       // lentera: titik amber berdenyut + cincin
       var lp = posOf(sim.pos || sim.lantern || sim.player || sim);
@@ -238,11 +269,20 @@
     function medalLabel(m) {
       if (!m) return '';
       var s = String(m).toLowerCase();
-      if (s.indexOf('emas') >= 0 || s === 'gold') return 'MEDALI EMAS';
-      if (s.indexOf('perak') >= 0 || s === 'silver') return 'MEDALI PERAK';
-      if (s.indexOf('perunggu') >= 0 || s === 'bronze') return 'MEDALI PERUNGGU';
+      if (s.indexOf('emas') >= 0 || s === 'gold') return 'GOLD MEDAL';
+      if (s.indexOf('perak') >= 0 || s === 'silver') return 'SILVER MEDAL';
+      if (s.indexOf('perunggu') >= 0 || s === 'bronze') return 'BRONZE MEDAL';
+      if (s.indexOf('selesai') >= 0 || s === 'finished') return 'FINISHED';
       return String(m).toUpperCase();
     }
+    // English subtitles for the (Indonesian-named) levels, by index.
+    var LEVEL_SUBS = [
+      "Learn to glide — don't touch the brass rails",
+      'An arcing shortcut, or the safe way around',
+      'Three arc gates, rails at every turn',
+      'Tight rail slalom and crossing gates',
+      'Every rail, every arc, one lantern'
+    ];
     function showMenu(levels, save) {
       hideOverlays();
       if (el.menu) el.menu.classList.remove('hidden');
@@ -258,12 +298,14 @@
         btn.className = 'level-btn' + (i === selectedLevel ? ' sel' : '') + (i >= unlocked ? ' locked' : '');
         btn.setAttribute('data-level', String(i));
         var b = best[i] != null ? best[i] : (lv && lv.best);
-        var med = medals[i] || (lv && lv.medal);
+        var bTime = (b && typeof b === 'object') ? b.time : b;
+        var med = (b && typeof b === 'object' && b.medal) || medals[i] || (lv && lv.medal);
         btn.innerHTML = '<span class="lv-no">' + (roman[i] || (i + 1)) + '</span>' +
-          '<span class="lv-name"></span>' +
-          (med ? '<span class="lv-medal">' + medalLabel(med).replace('MEDALI ', '') + '</span>' : '') +
-          '<span class="lv-best">' + (i >= unlocked ? 'terkunci' : (b != null ? fmtTime(num(b, 0)) : '—')) + '</span>';
-        btn.querySelector('.lv-name').textContent = (lv && (lv.name || lv.title)) || ('Level ' + (i + 1));
+          '<span class="lv-name"><span class="lv-title"></span><span class="lv-sub"></span></span>' +
+          (med ? '<span class="lv-medal">' + medalLabel(med).replace(' MEDAL', '') + '</span>' : '') +
+          '<span class="lv-best">' + (i >= unlocked ? 'locked' : (bTime != null ? fmtTime(num(bTime, 0)) : '—')) + '</span>';
+        btn.querySelector('.lv-title').textContent = (lv && (lv.name || lv.title)) || ('Level ' + (i + 1));
+        btn.querySelector('.lv-sub').textContent = LEVEL_SUBS[i] || '';
         el.levelList.appendChild(btn);
       });
     }
@@ -271,8 +313,8 @@
       hideOverlays();
       if (el.preview) {
         el.preview.textContent = level && level.name
-          ? level.name + ' — perhatikan siluet salurannya…'
-          : 'Perhatikan siluet salurannya…';
+          ? level.name + ' — study the channel silhouette…'
+          : 'Study the channel silhouette…';
         el.preview.classList.remove('hidden');
       }
     }
@@ -282,13 +324,13 @@
     function showComplete(result) {
       hideOverlays();
       result = result || {};
-      setText(el.completeTitle, 'ct', result.title || 'Gerbang Fajar Menyala');
+      setText(el.completeTitle, 'ct', result.title || 'Dawn Gate Lit');
       setText(el.medal, 'medal', medalLabel(result.medal));
       setText(el.rTime, 'rt', fmtTime(num(result.time, num(result.totalTime, 0))));
-      setText(el.rPenalty, 'rp', '+' + num(result.penalty, 0).toFixed(1) + ' dtk' +
-        (result.zaps != null ? ' · ' + result.zaps + ' zap' : ''));
+      setText(el.rPenalty, 'rp', '+' + num(result.penalty, 0).toFixed(1) + 's' +
+        (result.zaps != null ? ' · ' + result.zaps + (result.zaps === 1 ? ' zap' : ' zaps') : ''));
       setText(el.rScore, 'rs', fmtScore(num(result.score, 0)));
-      setText(el.rBest, 'rb', result.best != null ? fmtTime(num(result.best, 0)) : '—');
+      setText(el.rBest, 'rb', result.best != null ? fmtTime(num((result.best && typeof result.best === 'object') ? result.best.time : result.best, 0)) : '—');
       var next = $('btn-next');
       if (next) next.classList.toggle('hidden', result.hasNext === false);
       if (el.complete) el.complete.classList.remove('hidden');
@@ -301,6 +343,13 @@
     }
 
     return {
+      selectedLevel: function () { return selectedLevel; },
+      setSelected: function (i) {
+        selectedLevel = i;
+        if (el.levelList) Array.prototype.forEach.call(el.levelList.querySelectorAll('.level-btn'), function (b) {
+          b.classList.toggle('sel', parseInt(b.getAttribute('data-level'), 10) === i);
+        });
+      },
       update: update, drawMinimap: drawMinimap, banner: banner,
       showMenu: showMenu, showPreview: showPreview, showPause: showPause,
       showComplete: showComplete, hideOverlays: hideOverlays,

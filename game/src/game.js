@@ -56,10 +56,13 @@
   });
   hud.setMuted(!!save.muted);
   renderer.setQuality(shell.quality);
+  var QUALITY_LABEL = { high: 'HIGH', med: 'MEDIUM', low: 'LOW' };
+  hud.setQuality(QUALITY_LABEL[shell.quality] || 'HIGH');
 
   function toMenu() {
     shell.mode = 'menu';
     hud.hideOverlays();
+    hud.setSelected(shell.levelIndex);
     hud.showMenu(LA.LEVELS, save);
   }
 
@@ -74,8 +77,8 @@
     shell.tutorialUntil = performance.now() + 12000;
     hud.showPreview(LA.LEVELS[index]);
     hud.tutorial(index === 0
-      ? 'Tahan klik untuk menarik lentera, atau WASD. Rem (Spasi) sebelum tikungan. Rel kuningan = kesetrum +3 detik.'
-      : 'E = Getah Pelindung 4 detik. Gerbang busur berdengung sebelum menyala — tunggu jendela matinya.');
+      ? 'Hold-drag to pull the lantern, or use WASD. Brake (Space) before corners. Live rails zap you: +3 seconds.'
+      : 'E = Sap Shield for 4 seconds. Arc gates hum before they fire — wait for the safe window.');
     audio.resume();
     audio.ambientStart();
     drawHud();
@@ -105,7 +108,8 @@
     save.quality = shell.quality;
     renderer.setQuality(shell.quality);
     storeSave(save);
-    hud.banner('Kualitas: ' + shell.quality.toUpperCase(), '', 'info');
+    hud.setQuality(QUALITY_LABEL[shell.quality]);
+    hud.banner('Quality: ' + QUALITY_LABEL[shell.quality], '', 'info');
   }
 
   function finishLevel() {
@@ -175,7 +179,10 @@
     if (key === 'e' && !e.repeat) shell.toolQueued = true;
     if (key === 'r' && !e.repeat) shell.restartHeldSince = performance.now();
     if (key === 'enter') {
-      if (shell.mode === 'menu') startLevel(0);
+      if (shell.mode === 'menu') {
+        var sel = hud.selectedLevel ? hud.selectedLevel() : shell.levelIndex;
+        startLevel(Math.max(0, Math.min(sel, (save.unlocked || 1) - 1, LA.LEVELS.length - 1)));
+      }
       else if (shell.mode === 'complete') startLevel(Math.min(LA.LEVELS.length - 1, shell.levelIndex + 1));
     }
     shell.keys[key] = true;
@@ -201,6 +208,14 @@
     if (shell.mouseDown) shell.mousePoint = renderer.raycastFloor(e.clientX, e.clientY);
   });
   window.addEventListener('pointerup', function () { shell.mouseDown = false; });
+  window.addEventListener('pointercancel', function () { shell.mouseDown = false; });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      shell.keys = {};
+      shell.mouseDown = false;
+      if (shell.mode === 'playing') setPaused(true);
+    }
+  });
   window.addEventListener('resize', function () { renderer.resize(); });
 
   // ---- events ------------------------------------------------------------
@@ -211,11 +226,11 @@
       var ev = sim.events[i];
       renderer.handleEvent(ev, sim);
       audio.event(ev.type);
-      if (ev.type === 'zap') hud.banner('KESETRUM +3.0', 'rel berarus — bonus bersih hilang', 'zap');
-      else if (ev.type === 'crash') hud.banner('TABRAKAN KERAS +6.0', 'kembali ke checkpoint', 'crash');
-      else if (ev.type === 'checkpoint') hud.banner('CHECKPOINT MENYALA', '', 'good');
-      else if (ev.type === 'pod') hud.banner('GETAH +1', 'tekan E untuk perisai 4 detik', 'good');
-      else if (ev.type === 'tool') hud.banner('GETAH PELINDUNG', 'rel & busur aman 4 detik', 'good');
+      if (ev.type === 'zap') hud.banner('ZAPPED +3.0', 'live rail — clean bonus lost', 'zap');
+      else if (ev.type === 'crash') hud.banner('HARD CRASH +6.0', 'back to the checkpoint', 'crash');
+      else if (ev.type === 'checkpoint') hud.banner('CHECKPOINT LIT', '', 'good');
+      else if (ev.type === 'pod') hud.banner('SAP +1', 'press E for a 4-second shield', 'good');
+      else if (ev.type === 'tool') hud.banner('SAP SHIELD', 'rails & arcs safe for 4 seconds', 'good');
       else if (ev.type === 'finish') finishLevel();
     }
     sim.events.length = 0;
@@ -257,6 +272,7 @@
     if (shell.mode === 'playing' && shell.fpsEma < 28 && shell.quality !== 'low') {
       shell.quality = shell.quality === 'high' ? 'med' : 'low';
       renderer.setQuality(shell.quality);
+      hud.setQuality(QUALITY_LABEL[shell.quality]);
       shell.fpsEma = 60;
     }
 
@@ -352,7 +368,20 @@
     shell.mode = 'playing';
     hud.hideOverlays();
     var sim = shell.sim;
-    var path = bfsPath(shell.parsed, shell.parsed.start, targetTile);
+    var path = null;
+    if (opts.via && opts.via.length) {
+      path = [];
+      var from = shell.parsed.start;
+      var stops = opts.via.concat([targetTile]);
+      for (var si = 0; si < stops.length; si++) {
+        var seg = bfsPath(shell.parsed, from, stops[si]);
+        if (!seg) return false;
+        path = path.concat(path.length ? seg.slice(1) : seg);
+        from = stops[si];
+      }
+    } else {
+      path = bfsPath(shell.parsed, shell.parsed.start, targetTile);
+    }
     if (!path) return false;
     var wp = 1;
     for (var t = 0; t < maxTicks && !sim.finished; t++) {
@@ -389,7 +418,7 @@
         mx: (dx / d) * mag, my: (dy / d) * mag,
         precision: bend && speed > 2.4,
         brake: bend && speed > 3.4 && d < 1.1,
-        tool: !!opts.toolAtTick && t === opts.toolAtTick,
+        tool: (!!opts.toolAtTick && t === opts.toolAtTick) || !!(opts.toolWhen && opts.toolWhen(sim, t)),
       });
       if (opts.stopWhen && opts.stopWhen(sim, t)) break;
     }
@@ -400,50 +429,57 @@
   function setupShot(name) {
     shell.shot = name;
     if (name === 'cover') {
-      // Mid-slalom on level 2: rails, fog half-filled, timer running.
+      // Level II, autopilot stops just short of the dawn gate: exit, arc
+      // gate, live rails and a mostly-filled root map in one frame.
       var lvl = 1;
       var parsed = LA.parseLevel(LA.LEVELS[lvl]);
-      autopilot(lvl, parsed.exit, 120 * 40, {
-        stopWhen: function (sim) { return sim.time > LA.LEVELS[lvl].par * 0.52; },
-      });
-      hud.banner('', '', 'info');
-    } else if (name === 'arc') {
-      // Level 3 arc gate in warning phase, Getah shield up.
-      var lvl2 = 2;
-      var parsed2 = LA.parseLevel(LA.LEVELS[lvl2]);
-      var arc = parsed2.arcs[0];
-      autopilot(lvl2, { x: arc.x, y: arc.y }, 120 * 60, {
-        toolAtTick: 120 * 6,
+      var ex = parsed.exit.x + 0.5, ey = parsed.exit.y + 0.5;
+      autopilot(lvl, parsed.exit, 120 * 60, {
+        // via the last checkpoint so it approaches along the exit corridor
+        via: [parsed.checkpoints[1], parsed.checkpoints[parsed.checkpoints.length - 1]],
         stopWhen: function (sim) {
-          var d = Math.hypot(sim.pos.x - (arc.x + 0.5), sim.pos.y - (arc.y + 0.5));
-          return d < 3.2 && sim.arcPhase(arc) !== 'off';
+          return sim.litCheckpoints.size >= parsed.checkpoints.length &&
+            sim.pos.y > ey - 0.9 && Math.hypot(sim.pos.x - ex, sim.pos.y - ey) < 4.3;
         },
       });
-    } else if (name === 'pod') {
-      // Second checkpoint just lit on level 2, Getah charges in hand.
-      var lvl3 = 1;
-      var parsed3 = LA.parseLevel(LA.LEVELS[lvl3]);
-      autopilot(lvl3, parsed3.exit, 120 * 60, {
-        stopWhen: function (sim) { return sim.litCheckpoints.size >= 2 && sim.time > 9; },
+    } else if (name === 'arc') {
+      // Level III final arc gate firing/warning, Sap Shield up, fog mostly
+      // filled from driving the whole course first.
+      var lvl2 = 2;
+      var parsed2 = LA.parseLevel(LA.LEVELS[lvl2]);
+      var arc = parsed2.arcs[parsed2.arcs.length - 1];
+      var ax = arc.x + 0.5, ay = arc.y + 0.5;
+      var toolUsed = false;
+      autopilot(lvl2, parsed2.exit, 120 * 90, {
+        toolWhen: function (sim) {
+          if (toolUsed) return false;
+          var d = Math.hypot(sim.pos.x - ax, sim.pos.y - ay);
+          if (d < 5.2 && sim.charges > 0) { toolUsed = true; return true; }
+          return false;
+        },
+        stopWhen: function (sim) {
+          var d = Math.hypot(sim.pos.x - ax, sim.pos.y - ay);
+          return d < 3.4 && sim.arcPhase(arc) !== 'off';
+        },
       });
+    } else if (name === 'menu') {
+      toMenu();
     } else if (name === 'win') {
+      // Honest finish: autopilot drives level I to the dawn gate. No
+      // teleport fallback — if it cannot finish, the shot is wrong.
       var lvl4 = 0;
       var parsed4 = LA.parseLevel(LA.LEVELS[lvl4]);
       autopilot(lvl4, parsed4.exit, 120 * 90, {});
-      if (!shell.sim.finished) {
-        // Honest fallback: walk the last stretch from the final checkpoint.
-        shell.sim.pos.x = parsed4.exit.x + 0.5;
-        shell.sim.pos.y = parsed4.exit.y + 1.5;
-        for (var i = 0; i < 240 && !shell.sim.finished; i++) {
-          shell.sim.step({ mx: 0, my: -0.6, precision: false, brake: false, tool: false });
-        }
-        drainEvents();
-      }
     }
     hud.tutorial('');
     hud.banner('', '', 'info');
     drawHud();
-    renderer.frame(shell.sim, 0.016, { preview: false, shot: true, reduceFlash: false });
+    // Age particles (event bursts from the autopilot run) so the shot shows
+    // steady-state sparks, not a frozen explosion.
+    renderer.ageParticles(1.3);
+    for (var fi = 0; fi < 6; fi++) {
+      renderer.frame(shell.sim, 0.05, { preview: false, shot: true, reduceFlash: false });
+    }
     document.title = 'SHOT-READY ' + name;
   }
 
@@ -456,8 +492,4 @@
   if (params.get('level')) startLevel(Math.max(0, Math.min(LA.LEVELS.length - 1, parseInt(params.get('level'), 10) || 0)));
   requestAnimationFrame(frame);
 
-  // Exposed for local QC playtests (not used by the game itself).
-  LA._shell = shell;
-  LA._autopilot = autopilot;
-  LA._bfsPath = bfsPath;
 })();

@@ -85,25 +85,25 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 
 /* ---- overlay / kartu ---- */
 .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  background:radial-gradient(80% 80% at 50% 45%,rgba(6,12,8,.38),rgba(4,9,6,.78));z-index:5}
-.card{width:min(520px,92vw);max-height:94vh;overflow:auto;text-align:center;
-  padding:26px 34px 22px;border-radius:14px;
-  background:linear-gradient(165deg,rgba(22,40,28,.94),rgba(10,20,14,.96));
+  background:radial-gradient(80% 80% at 50% 45%,rgba(6,12,8,.16),rgba(4,9,6,.52));z-index:5}
+.card{width:min(484px,92vw);max-height:94vh;overflow:auto;text-align:center;
+  padding:19px 30px 17px;border-radius:14px;
+  background:linear-gradient(165deg,rgba(22,40,28,.90),rgba(10,20,14,.93));
   border:1px solid #c9a45c;
   box-shadow:0 18px 50px rgba(0,0,0,.65),inset 0 0 0 3px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,207,122,.25)}
 .small-card{width:min(380px,92vw)}
-.ornament{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:8px}
+.ornament{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:4px}
 .ornament span{height:1px;width:90px;background:linear-gradient(90deg,transparent,#c9a45c)}
 .ornament span:last-child{background:linear-gradient(90deg,#c9a45c,transparent)}
-h1{font-size:44px;font-weight:normal;letter-spacing:5px;color:#ffe9bb;
+h1{font-size:36px;font-weight:normal;letter-spacing:5px;color:#ffe9bb;
   text-shadow:0 0 26px rgba(255,176,66,.5)}
 h2{font-size:27px;font-weight:normal;letter-spacing:2px;color:#ffe9bb;
   text-shadow:0 0 18px rgba(255,176,66,.45)}
 .hook{margin-top:4px;font-size:16px;font-style:italic;color:#ffcf7a}
-.how{margin:14px auto 4px;font-size:14.5px;line-height:1.55;color:#ddd0ac;max-width:440px}
-.controls{margin-top:12px;font-size:12px;color:rgba(203,189,151,.8)}
-#level-list{margin:16px 0 6px;display:flex;flex-direction:column;gap:7px}
-.level-btn{display:flex;align-items:center;gap:14px;width:100%;padding:9px 16px;border-radius:9px;
+.how{margin:8px auto 2px;font-size:13px;line-height:1.5;color:#ddd0ac;max-width:440px}
+.controls{margin-top:9px;font-size:12px;color:rgba(203,189,151,.8)}
+#level-list{margin:12px 0 4px;display:flex;flex-direction:column;gap:6px}
+.level-btn{display:flex;align-items:center;gap:14px;width:100%;padding:5px 16px;border-radius:9px;
   text-align:left;font-size:16px;color:#f2e7cf;
   background:linear-gradient(160deg,rgba(38,62,44,.65),rgba(16,30,21,.65));
   border:1px solid rgba(201,164,92,.4);transition:border-color .15s,background .15s}
@@ -112,10 +112,11 @@ h2{font-size:27px;font-weight:normal;letter-spacing:2px;color:#ffe9bb;
   box-shadow:0 0 14px rgba(255,176,66,.25)}
 .level-btn.locked{opacity:.42;cursor:default}
 .lv-no{font-size:13px;letter-spacing:1px;color:#c9a45c;width:26px;text-align:center}
-.lv-name{flex:1}
+.lv-name{flex:1;display:flex;flex-direction:column;line-height:1.25}
+.lv-sub{font-size:11.5px;font-style:italic;color:#b7a67e}
 .lv-best{font-size:13px;color:#ffcf7a;font-variant-numeric:tabular-nums}
 .lv-medal{font-size:11px;letter-spacing:1.5px;color:#ffe9bb}
-.cta{display:block;width:100%;margin-top:14px;padding:12px;border:none;border-radius:9px;
+.cta{display:block;width:100%;margin-top:10px;padding:9px;border:none;border-radius:9px;
   font-size:19px;letter-spacing:3px;color:#2a1a05;font-weight:bold;
   background:linear-gradient(180deg,#ffd98c,#e8a93d 55%,#c9822a);
   box-shadow:0 6px 20px rgba(232,169,61,.35),inset 0 1px 0 #fff2cf}
@@ -152,4 +153,5 @@ h2{font-size:27px;font-weight:normal;letter-spacing:2px;color:#ffe9bb;
   .cta{padding:8px;font-size:16px;margin-top:9px}
   .ghost{padding:6px;margin-top:6px;font-size:13.5px}
   .controls{display:none}
+  .lv-sub{display:none}
 }
