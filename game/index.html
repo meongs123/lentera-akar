@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Firefly and the Live Rails — every zap costs +3 seconds</title>
+<title>The Burrow Mouse and the Live Roots — every sting costs +3 seconds</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -28,10 +28,10 @@
   </section>
 
   <!-- kanan-atas: minimap -->
-  <section id="panel-map" aria-label="Root map">
+  <section id="panel-map" aria-label="Burrow map">
     <div id="map-frame">
       <canvas id="minimap" width="168" height="126"></canvas>
-      <div id="map-label">ROOT MAP</div>
+      <div id="map-label">BURROW MAP</div>
     </div>
     <div id="level-name">—</div>
     <div id="hud-buttons">
@@ -44,38 +44,40 @@
 
   <!-- bawah-tengah: getah + hint -->
   <section id="panel-bottom">
-    <div id="sap" aria-label="Sap Shield">
-      <span class="sap-lbl">SAP SHIELD</span>
+    <div id="sap" aria-label="Mud Coat">
+      <span class="sap-lbl">MUD COAT</span>
       <span class="drop on" data-i="0"><svg viewBox="0 0 24 32"><path d="M12 2C12 2 4 14 4 20a8 8 0 0 0 16 0C20 14 12 2 12 2z"/></svg></span>
       <span class="drop on" data-i="1"><svg viewBox="0 0 24 32"><path d="M12 2C12 2 4 14 4 20a8 8 0 0 0 16 0C20 14 12 2 12 2z"/></svg></span>
       <span class="drop on" data-i="2"><svg viewBox="0 0 24 32"><path d="M12 2C12 2 4 14 4 20a8 8 0 0 0 16 0C20 14 12 2 12 2z"/></svg></span>
       <span id="sap-key">E</span>
       <span id="sap-timer"></span>
     </div>
-    <div id="hint">hold-drag to pull &nbsp;·&nbsp; WASD move &nbsp;·&nbsp; Shift precision &nbsp;·&nbsp; Space brake &nbsp;·&nbsp; E sap shield &nbsp;·&nbsp; Esc pause</div>
+    <div id="hint">hold-drag to pull &nbsp;·&nbsp; WASD move &nbsp;·&nbsp; Shift precision &nbsp;·&nbsp; Space brake &nbsp;·&nbsp; E mud coat &nbsp;·&nbsp; Esc pause</div>
   </section>
 
   <div id="banner" class="hidden"><div id="banner-main"></div><div id="banner-sub"></div></div>
+  <!-- callout anotasi: hanya diisi mode ?shot= (screenshot), kosong saat main normal -->
+  <div id="shot-callouts" aria-hidden="true"></div>
   <div id="tutorial" class="hidden"></div>
-  <div id="preview-chip" class="hidden">Study the channel silhouette…</div>
+  <div id="preview-chip" class="hidden">Study the burrow silhouette…</div>
 
   <!-- MENU (tampil default) -->
   <div id="menu" class="overlay">
     <div class="card menu-card">
-      <div class="ornament"><span></span><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="4" fill="#ffcf7a"/><g stroke="#c9a45c" stroke-width="1.6" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></g></svg><span></span></div>
-      <p class="eyebrow">LENTERA AKAR</p>
-      <h1>The Firefly and<br>the Live Rails</h1>
-      <p class="hook">every rail zap costs +3 seconds — reach the dawn gate clean</p>
-      <p class="how">Guide the firefly lantern through root and stone channels. Live brass rails zap you (+3s); arc gates throw you back to a checkpoint (+6s). Fast is good — precise is safe. Sap (E) insulates you for 4 seconds.</p>
+      <div class="ornament"><span></span><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="7" cy="7" r="3.4" fill="#e89cae"/><circle cx="17" cy="7" r="3.4" fill="#e89cae"/><ellipse cx="12" cy="14" rx="5.2" ry="4.4" fill="#d3ba94"/><circle cx="12" cy="16.6" r="1.5" fill="#d96a86"/><circle cx="10" cy="12.6" r="1" fill="#241608"/><circle cx="14" cy="12.6" r="1" fill="#241608"/></svg><span></span></div>
+      <p class="eyebrow">UNDER THE ROOTS</p>
+      <h1>The Burrow Mouse and<br>the Live Roots</h1>
+      <p class="hook">every live-root sting costs +3 seconds — reach the daylight clean</p>
+      <p class="how">Guide one small mouse through the burrow tunnels, past worms, beetles and glowcap folk. Live roots sting you (+3s); arc-root gates throw you back to a checkpoint (+6s). Fast is good — precise is safe. A mud coat (E) insulates you for 4 seconds.</p>
       <div id="level-list">
-        <button class="level-btn sel" data-level="0"><span class="lv-no">I</span><span class="lv-name">Muara Akar</span><span class="lv-best">—</span></button>
-        <button class="level-btn" data-level="1"><span class="lv-no">II</span><span class="lv-name">Jalan Pintas Getah</span><span class="lv-best">—</span></button>
-        <button class="level-btn" data-level="2"><span class="lv-no">III</span><span class="lv-name">Saluran Lumut</span><span class="lv-best">—</span></button>
-        <button class="level-btn" data-level="3"><span class="lv-no">IV</span><span class="lv-name">Rel di Bawah Akar</span><span class="lv-best">—</span></button>
-        <button class="level-btn" data-level="4"><span class="lv-no">V</span><span class="lv-name">Gerbang Fajar Terakhir</span><span class="lv-best">—</span></button>
+        <button class="level-btn sel" data-level="0"><span class="lv-no">I</span><span class="lv-name">The Shallow Burrow</span><span class="lv-best">—</span></button>
+        <button class="level-btn" data-level="1"><span class="lv-no">II</span><span class="lv-name">The Mud-Coat Shortcut</span><span class="lv-best">—</span></button>
+        <button class="level-btn" data-level="2"><span class="lv-no">III</span><span class="lv-name">Glowcap Tunnels</span><span class="lv-best">—</span></button>
+        <button class="level-btn" data-level="3"><span class="lv-no">IV</span><span class="lv-name">Live Roots Below</span><span class="lv-best">—</span></button>
+        <button class="level-btn" data-level="4"><span class="lv-no">V</span><span class="lv-name">The Last Daylight Hole</span><span class="lv-best">—</span></button>
       </div>
       <button id="btn-start" class="cta">Start</button>
-      <p class="controls">hold-drag to pull · WASD move · Shift precision · Space brake · E sap shield · Esc pause · M sound</p>
+      <p class="controls">hold-drag to pull · WASD move · Shift precision · Space brake · E mud coat · Esc pause · M sound</p>
     </div>
   </div>
 
@@ -83,7 +85,7 @@
   <div id="pause" class="overlay hidden">
     <div class="card small-card">
       <h2>Paused</h2>
-      <p class="how">Your firefly waits. The timer is stopped.</p>
+      <p class="how">Your mouse waits, whiskers twitching. The timer is stopped.</p>
       <button id="btn-resume" class="cta">Resume</button>
       <button id="btn-pause-retry" class="ghost">Retry level</button>
       <button id="btn-pause-menu" class="ghost">Menu</button>
@@ -94,7 +96,7 @@
   <div id="complete" class="overlay hidden">
     <div class="card small-card">
       <div class="ornament"><span></span><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 18a8 8 0 0 1 16 0z" fill="#ffcf7a"/><g stroke="#c9a45c" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v3M4.5 7l2 2M19.5 7l-2 2"/></g></svg><span></span></div>
-      <h2 id="complete-title">Dawn Gate Lit</h2>
+      <h2 id="complete-title">Daylight at Last!</h2>
       <div id="medal"></div>
       <dl id="result">
         <div><dt>Time</dt><dd id="r-time">—</dd></div>

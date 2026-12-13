@@ -1,4 +1,4 @@
-// Lentera Akar — game shell.
+// The Burrow Mouse and the Live Roots — game shell.
 // One-way flow: InputIntent -> Simulation (sim.js, the single truth) ->
 // Snapshot/Event -> Renderer / HUD / Minimap / Audio. Presentation never
 // writes back into the simulation. Fixed timestep 120 ticks/sec with an
@@ -77,8 +77,8 @@
     shell.tutorialUntil = performance.now() + 12000;
     hud.showPreview(LA.LEVELS[index]);
     hud.tutorial(index === 0
-      ? 'Hold-drag to pull the lantern, or use WASD. Brake (Space) before corners. Live rails zap you: +3 seconds.'
-      : 'E = Sap Shield for 4 seconds. Arc gates hum before they fire — wait for the safe window.');
+      ? 'Hold-drag to guide the mouse, or use WASD. Brake (Space) before corners. Live roots sting you: +3 seconds.'
+      : 'E = Mud Coat for 4 seconds. Arc-root gates hum before they fire — wait for the safe window.');
     audio.resume();
     audio.ambientStart();
     drawHud();
@@ -226,11 +226,11 @@
       var ev = sim.events[i];
       renderer.handleEvent(ev, sim);
       audio.event(ev.type);
-      if (ev.type === 'zap') hud.banner('ZAPPED +3.0', 'live rail — clean bonus lost', 'zap');
+      if (ev.type === 'zap') hud.banner('STUNG +3.0', 'live root — clean bonus lost', 'zap');
       else if (ev.type === 'crash') hud.banner('HARD CRASH +6.0', 'back to the checkpoint', 'crash');
       else if (ev.type === 'checkpoint') hud.banner('CHECKPOINT LIT', '', 'good');
-      else if (ev.type === 'pod') hud.banner('SAP +1', 'press E for a 4-second shield', 'good');
-      else if (ev.type === 'tool') hud.banner('SAP SHIELD', 'rails & arcs safe for 4 seconds', 'good');
+      else if (ev.type === 'pod') hud.banner('CHEESE +1', 'press E for a 4-second mud coat', 'good');
+      else if (ev.type === 'tool') hud.banner('MUD COAT', 'live roots & arcs safe for 4 seconds', 'good');
       else if (ev.type === 'finish') finishLevel();
     }
     sim.events.length = 0;
@@ -444,26 +444,49 @@
         },
       });
     } else if (name === 'arc') {
-      // Level III final arc gate firing/warning, Sap Shield up, fog mostly
-      // filled from driving the whole course first.
+      // Level III middle arc gate (west passage), Mud Coat up, fog filled
+      // over the top+middle bands from driving the serpentine first.
+      // Staging the first gate (top corridor, ~5s in) left the burrow map
+      // near-black; the last gate hides behind the exit arch.
       var lvl2 = 2;
       var parsed2 = LA.parseLevel(LA.LEVELS[lvl2]);
-      var arc = parsed2.arcs[0];
-      var ax = arc.x + 0.5, ay = arc.y + 0.5;
+      var arc = parsed2.arcs[2];
+      var ax = arc.x + 1.0, ay = arc.y + 0.5; // centre of the gate pair
       var toolUsed = false;
-      autopilot(lvl2, parsed2.exit, 120 * 90, {
+      autopilot(lvl2, parsed2.exit, 120 * 120, {
         toolWhen: function (sim) {
           if (toolUsed) return false;
           var d = Math.hypot(sim.pos.x - ax, sim.pos.y - ay);
-          if (d < 5.2 && sim.charges > 0) { toolUsed = true; return true; }
+          if (d < 5.0 && sim.charges > 0) { toolUsed = true; return true; }
           return false;
         },
         stopWhen: function (sim) {
           var d = Math.hypot(sim.pos.x - ax, sim.pos.y - ay);
-          return d < 3.4 && sim.arcPhase(arc) === 'on';
+          return d < 2.5 && sim.arcPhase(arc) === 'on';
+        },
+      });
+    } else if (name === 'final') {
+      // Level V, the real last gate: autopilot drives almost to the
+      // daylight hole and stops short, like 'win' but on the final level.
+      var lvl5 = LA.LEVELS.length - 1;
+      var parsed5 = LA.parseLevel(LA.LEVELS[lvl5]);
+      var fx = parsed5.exit.x + 0.5, fy = parsed5.exit.y + 0.5;
+      autopilot(lvl5, parsed5.exit, 120 * 120, {
+        stopWhen: function (sim) {
+          return Math.hypot(sim.pos.x - fx, sim.pos.y - fy) < 3.1;
         },
       });
     } else if (name === 'menu') {
+      // Drive level I through the serpentine to the lower corridor first,
+      // then open the menu over it: the burrow map behind the card is
+      // honestly filled (fog earned on the route), not a near-black
+      // panel, and the living tunnel fills the right of the card.
+      autopilot(0, { x: 12, y: 7 }, 120 * 90, {
+        stopWhen: function (sim) {
+          return Math.hypot(sim.pos.x - 12.5, sim.pos.y - 7.5) < 0.8;
+        },
+      });
+      shell.levelIndex = 0;
       toMenu();
     } else if (name === 'win') {
       // Dawn gate whole in frame: autopilot drives level I almost to the
@@ -479,6 +502,7 @@
     }
     hud.tutorial('');
     hud.banner('', '', 'info');
+    hud.showShotCallouts(name);
     drawHud();
     // Age particles (event bursts from the autopilot run) so the shot shows
     // steady-state sparks, not a frozen explosion.

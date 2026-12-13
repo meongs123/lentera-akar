@@ -1,4 +1,4 @@
-/* LENTERA AKAR — HUD overlay DOM + minimap fog. Hanya membaca sim, tidak menulis balik. */
+/* THE BURROW MOUSE AND THE LIVE ROOTS — HUD overlay DOM + minimap fog. Hanya membaca sim, tidak menulis balik. */
 (function () {
   'use strict';
   window.LA = window.LA || {};
@@ -73,7 +73,9 @@
       setText(el.zaps, 'zaps', String(Math.round(num(sim.zaps, 0))));
       setText(el.score, 'score', fmtScore(sim.started === false ? 0 : num(sim.score, 0)));
       if (el.badge) el.badge.classList.toggle('off', sim.clean === false || num(sim.zaps, 0) > 0);
-      setText(el.levelName, 'level', meta.levelName || sim.levelName || '');
+      var rawName = meta.levelName || sim.levelName || '';
+      var nameIdx = ['Muara Akar', 'Jalan Pintas Getah', 'Saluran Lumut', 'Rel di Bawah Akar', 'Gerbang Fajar Terakhir'].indexOf(rawName);
+      setText(el.levelName, 'level', nameIdx >= 0 ? LEVEL_NAMES[nameIdx] : rawName);
 
       var charges = Math.round(num(sim.charges, 3));
       var prot = num(sim.protectedT, num(sim.protectedTicks, 0) / 120);
@@ -125,23 +127,23 @@
       pulse += 0.06;
 
       var fogGrad = mapCtx.createRadialGradient(cw / 2, ch / 2, 8, cw / 2, ch / 2, Math.max(cw, ch) * 0.72);
-      fogGrad.addColorStop(0, '#12241a');
-      fogGrad.addColorStop(1, '#08130d');
+      fogGrad.addColorStop(0, '#241608');
+      fogGrad.addColorStop(1, '#120a04');
       mapCtx.fillStyle = fogGrad;
       mapCtx.fillRect(0, 0, cw, ch);
 
       var COLORS = {
-        '#': '#22382a', '.': '#93b184', 'S': '#a8c69a', 'E': '#e8b93e',
-        'C': '#c9a44a', 'o': '#e09a2e', 'x': '#b06a4a', 'G': '#7fb6c9'
+        '#': '#33200f', '.': '#cfa96f', 'S': '#e0c48c', 'E': '#ffe9b0',
+        'C': '#2fbfa4', 'o': '#f2b63c', 'x': '#c84a1e', 'G': '#ff7a26'
       };
       var gap = ts > 4.5 ? 1 : 0;
       for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
         if (!revealed(sim, parsed, x, y)) continue;
         var t = tileAt(parsed, x, y);
-        mapCtx.fillStyle = COLORS[t] || '#22382a';
+        mapCtx.fillStyle = COLORS[t] || '#33200f';
         mapCtx.fillRect(ox + x * ts, oy + y * ts, Math.ceil(ts) - gap, Math.ceil(ts) - gap);
         if (t === 'E') { // gerbang fajar: titik cahaya
-          mapCtx.fillStyle = '#ffd98c';
+          mapCtx.fillStyle = '#fff3d0';
           mapCtx.beginPath();
           mapCtx.arc(ox + (x + 0.5) * ts, oy + (y + 0.5) * ts, Math.max(1.6, ts * 0.3), 0, 6.2832);
           mapCtx.fill();
@@ -158,12 +160,12 @@
         if (!b || !isFinite(b.x)) b = { x: a.x + 1, y: a.y };
         var mx = Math.floor((a.x + b.x) / 2), my = Math.floor((a.y + b.y) / 2);
         if (!revealed(sim, parsed, mx, my) && !revealed(sim, parsed, Math.floor(a.x), Math.floor(a.y))) return;
-        mapCtx.strokeStyle = '#ff5a3a';
+        mapCtx.strokeStyle = '#ff4400';
         mapCtx.beginPath();
         mapCtx.moveTo(ox + a.x * ts, oy + a.y * ts);
         mapCtx.lineTo(ox + b.x * ts, oy + b.y * ts);
         mapCtx.stroke();
-        mapCtx.strokeStyle = 'rgba(255,220,90,0.85)';
+        mapCtx.strokeStyle = 'rgba(255,196,107,0.9)';
         mapCtx.lineWidth = Math.max(0.6, ts * 0.09);
         mapCtx.beginPath();
         mapCtx.moveTo(ox + a.x * ts, oy + a.y * ts);
@@ -173,8 +175,8 @@
       });
 
       // Checkpoint silhouettes are always faintly visible through the fog;
-      // pods only once revealed. The dawn gate (exit) always shows in gold
-      // so the goal is never a mystery.
+      // cheese only once revealed. The daylight hole (exit) always shows
+      // in pale gold so the goal is never a mystery.
       function marker(p, color, r, always, faintColor) {
         var q = posOf(p);
         if (!q || !isFinite(q.x)) return;
@@ -195,9 +197,9 @@
         }
       }
       (parsed.checkpoints || []).forEach(function (c) {
-        marker(c, '#ffd98c', Math.max(1.4, ts * 0.26), true, 'rgba(255,217,140,0.38)');
+        marker(c, '#4fe8cc', Math.max(1.4, ts * 0.26), true, 'rgba(79,232,204,0.4)');
       });
-      (parsed.pods || []).forEach(function (p) { marker(p, '#ffb03a', Math.max(1.2, ts * 0.2)); });
+      (parsed.pods || []).forEach(function (p) { marker(p, '#f2b63c', Math.max(1.2, ts * 0.2)); });
       if (parsed.exit) {
         var eq = posOf(parsed.exit);
         if (eq && isFinite(eq.x)) {
@@ -218,22 +220,22 @@
         }
       }
 
-      // lentera: titik amber berdenyut + cincin
-      var lp = posOf(sim.pos || sim.lantern || sim.player || sim);
+      // tikus: titik krem berdenyut + cincin syal teal
+      var lp = posOf(sim.pos || sim.player || sim);
       if (lp && isFinite(lp.x) && isFinite(lp.y)) {
         var lx = ox + lp.x * ts, ly = oy + lp.y * ts;
         var glow = 4.2 + Math.sin(pulse) * 1.2;
         var grad = mapCtx.createRadialGradient(lx, ly, 0, lx, ly, glow * 2.4);
-        grad.addColorStop(0, 'rgba(255,207,122,0.95)');
-        grad.addColorStop(1, 'rgba(255,176,58,0)');
+        grad.addColorStop(0, 'rgba(255,240,208,0.95)');
+        grad.addColorStop(1, 'rgba(255,217,160,0)');
         mapCtx.fillStyle = grad;
         mapCtx.beginPath(); mapCtx.arc(lx, ly, glow * 2.4, 0, 6.2832); mapCtx.fill();
-        mapCtx.fillStyle = '#ffe9bb';
+        mapCtx.fillStyle = '#fff6e0';
         mapCtx.beginPath(); mapCtx.arc(lx, ly, Math.max(2.7, ts * 0.36), 0, 6.2832); mapCtx.fill();
-        mapCtx.strokeStyle = '#b97a1e';
+        mapCtx.strokeStyle = '#128a7a';
         mapCtx.lineWidth = 1.2;
         mapCtx.beginPath(); mapCtx.arc(lx, ly, Math.max(2.7, ts * 0.36), 0, 6.2832); mapCtx.stroke();
-        mapCtx.strokeStyle = 'rgba(255,207,122,0.9)';
+        mapCtx.strokeStyle = 'rgba(47,232,200,0.9)';
         mapCtx.lineWidth = 1;
         mapCtx.beginPath(); mapCtx.arc(lx, ly, glow + 2.2, 0, 6.2832); mapCtx.stroke();
       }
@@ -275,14 +277,24 @@
       if (s.indexOf('selesai') >= 0 || s === 'finished') return 'FINISHED';
       return String(m).toUpperCase();
     }
-    // English subtitles for the (Indonesian-named) levels, by index.
-    var LEVEL_SUBS = [
-      "Learn to glide — don't touch the brass rails",
-      'An arcing shortcut, or the safe way around',
-      'Three arc gates, rails at every turn',
-      'Tight rail slalom and crossing gates',
-      'Every rail, every arc, one lantern'
+    // English display names + subtitles by index (sim level data untouched).
+    var LEVEL_NAMES = [
+      'The Shallow Burrow',
+      'The Mud-Coat Shortcut',
+      'Glowcap Tunnels',
+      'Live Roots Below',
+      'The Last Daylight Hole'
     ];
+    var LEVEL_SUBS = [
+      "Learn to scamper — don't touch the live roots",
+      'A sparking shortcut, or the safe way around',
+      'Three arc-root gates, live roots at every turn',
+      'Tight root slalom and crossing gates',
+      'Every root, every arc, one small mouse'
+    ];
+    function displayName(lv, i) {
+      return LEVEL_NAMES[i] || (lv && (lv.name || lv.title)) || ('Level ' + (i + 1));
+    }
     function showMenu(levels, save) {
       hideOverlays();
       if (el.menu) el.menu.classList.remove('hidden');
@@ -304,7 +316,7 @@
           '<span class="lv-name"><span class="lv-title"></span><span class="lv-sub"></span></span>' +
           (med ? '<span class="lv-medal">' + medalLabel(med).replace(' MEDAL', '') + '</span>' : '') +
           '<span class="lv-best">' + (i >= unlocked ? 'locked' : (bTime != null ? fmtTime(num(bTime, 0)) : '—')) + '</span>';
-        btn.querySelector('.lv-title').textContent = (lv && (lv.name || lv.title)) || ('Level ' + (i + 1));
+        btn.querySelector('.lv-title').textContent = displayName(lv, i);
         btn.querySelector('.lv-sub').textContent = LEVEL_SUBS[i] || '';
         el.levelList.appendChild(btn);
       });
@@ -312,9 +324,7 @@
     function showPreview(level) {
       hideOverlays();
       if (el.preview) {
-        el.preview.textContent = level && level.name
-          ? level.name + ' — study the channel silhouette…'
-          : 'Study the channel silhouette…';
+        el.preview.textContent = 'Study the burrow silhouette…';
         el.preview.classList.remove('hidden');
       }
     }
@@ -324,7 +334,7 @@
     function showComplete(result) {
       hideOverlays();
       result = result || {};
-      setText(el.completeTitle, 'ct', result.title || 'Dawn Gate Lit');
+      setText(el.completeTitle, 'ct', result.title || 'Daylight at Last!');
       setText(el.medal, 'medal', medalLabel(result.medal));
       setText(el.rTime, 'rt', fmtTime(num(result.time, num(result.totalTime, 0))));
       setText(el.rPenalty, 'rp', '+' + num(result.penalty, 0).toFixed(1) + 's' +
@@ -342,7 +352,65 @@
       if (el.btnQuality && label) el.btnQuality.textContent = String(label).toUpperCase();
     }
 
+    /* Callout anotasi screenshot: HANYA mode ?shot=, dirender kode game
+       sendiri (bukan tempelan luar). Gameplay normal tidak pernah memanggil. */
+    function showShotCallouts(name) {
+      var box = $('shot-callouts');
+      if (!box) return;
+      box.innerHTML = '';
+      function chip(text, x, y, cls) {
+        var d = document.createElement('div');
+        d.className = 'shot-chip' + (cls ? ' ' + cls : '');
+        d.textContent = text;
+        d.style.left = x + '%'; d.style.top = y + '%';
+        box.appendChild(d);
+      }
+      function titleBlock(t, h) {
+        var d = document.createElement('div');
+        d.className = 'shot-title';
+        d.innerHTML = '<div class="t"></div><div class="h"></div>';
+        d.querySelector('.t').textContent = t;
+        d.querySelector('.h').textContent = h;
+        box.appendChild(d);
+      }
+      function bannerBlock(t, h) {
+        var d = document.createElement('div');
+        d.className = 'shot-banner';
+        d.innerHTML = '<div class="t"></div><div class="h"></div>';
+        d.querySelector('.t').textContent = t;
+        d.querySelector('.h').textContent = h;
+        box.appendChild(d);
+      }
+      if (name === 'cover') {
+        titleBlock('The Burrow Mouse and the Live Roots', 'EVERY STING COSTS +3 SECONDS');
+        chip('YOU ARE THE MOUSE', 19, 67);
+        chip('LIVE ROOT +3s', 38, 64, 'danger');
+        chip('MAP FILLS AS YOU GO', 69, 28);
+        chip('THE BURROW IS ALIVE', 66, 72, 'teal');
+      } else if (name === 'arc') {
+        bannerBlock('ARC-ROOT GATE +6s', 'it hums before it strikes');
+        chip('MUD COAT \u00b7 4s SAFE (E)', 50, 79);
+        chip('BEAT PAR \u2014 GOLD MEDAL', 17, 28);
+        chip('BURROW DWELLERS', 85, 41, 'teal');
+      } else if (name === 'menu') {
+        chip('CRASH? CHECKPOINT +6s \u2014 NO RESTART', 74.5, 75);
+        chip('A LIVING BURROW', 74.5, 86, 'teal');
+      } else if (name === 'final') {
+        bannerBlock('THE LAST DAYLIGHT', 'level V \u2014 every live root, every arc');
+        chip('THE WAY OUT', 67, 66);
+        chip('PAR 0:55 \u2014 GOLD', 16, 28);
+        chip('CLEAN RUN +1,500', 16, 39);
+        chip('BURROW DWELLERS', 24, 76, 'teal');
+      } else if (name === 'win') {
+        bannerBlock('THE DAYLIGHT HOLE', 'reach it clean');
+        chip('THE WAY OUT', 67, 66);
+        chip('PAR 0:22 \u2014 GOLD', 16, 28);
+        chip('CLEAN RUN +1,500', 16, 39);
+      }
+    }
+
     return {
+      showShotCallouts: showShotCallouts,
       selectedLevel: function () { return selectedLevel; },
       setSelected: function (i) {
         selectedLevel = i;
