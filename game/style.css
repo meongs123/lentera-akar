@@ -7,7 +7,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0a120d;
   background:radial-gradient(120% 90% at 50% 30%,#1d3325 0%,#12241a 45%,#08110c 100%)}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #vignette{position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(90% 80% at 50% 45%,transparent 55%,rgba(0,0,0,.45) 100%)}
+  background:radial-gradient(95% 85% at 50% 45%,transparent 62%,rgba(4,16,8,.38) 100%)}
 .hidden{display:none!important}
 .glass{background:linear-gradient(160deg,rgba(16,30,21,.82),rgba(9,18,13,.78));
   border:1px solid rgba(201,164,92,.55);border-radius:10px;
@@ -95,7 +95,8 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 .ornament{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:4px}
 .ornament span{height:1px;width:90px;background:linear-gradient(90deg,transparent,#c9a45c)}
 .ornament span:last-child{background:linear-gradient(90deg,#c9a45c,transparent)}
-h1{font-size:36px;font-weight:normal;letter-spacing:5px;color:#ffe9bb;
+.eyebrow{font-size:11px;letter-spacing:6px;color:#c9a45c;margin-bottom:2px}
+h1{font-size:34px;font-weight:normal;letter-spacing:2px;line-height:1.18;color:#ffe9bb;
   text-shadow:0 0 26px rgba(255,176,66,.5)}
 h2{font-size:27px;font-weight:normal;letter-spacing:2px;color:#ffe9bb;
   text-shadow:0 0 18px rgba(255,176,66,.45)}
@@ -110,7 +111,7 @@ h2{font-size:27px;font-weight:normal;letter-spacing:2px;color:#ffe9bb;
 .level-btn:hover{border-color:#ffcf7a}
 .level-btn.sel{border-color:#ffcf7a;background:linear-gradient(160deg,rgba(84,60,22,.75),rgba(38,44,24,.75));
   box-shadow:0 0 14px rgba(255,176,66,.25)}
-.level-btn.locked{opacity:.42;cursor:default}
+.level-btn.locked{opacity:.68;cursor:default}
 .lv-no{font-size:13px;letter-spacing:1px;color:#c9a45c;width:26px;text-align:center}
 .lv-name{flex:1;display:flex;flex-direction:column;line-height:1.25}
 .lv-sub{font-size:11.5px;font-style:italic;color:#b7a67e}
@@ -142,7 +143,7 @@ h2{font-size:27px;font-weight:normal;letter-spacing:2px;color:#ffe9bb;
   #hint{font-size:11px}
   #banner-main{font-size:33px}
   #tutorial{bottom:66px;font-size:13.5px;max-width:86vw}
-  h1{font-size:29px;letter-spacing:3px}
+  h1{font-size:27px;letter-spacing:1.5px}
   h2{font-size:22px}
   .card{width:min(472px,94vw);padding:13px 22px 12px;overflow:hidden}
   .ornament{margin-bottom:3px}

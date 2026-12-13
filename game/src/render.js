@@ -61,14 +61,14 @@ function makeTextures() {
   // Lantai: flagstone basah gelap, lumut di sela, genangan pucat.
   T.floor = canvasTex(512, 512, (g, w, h) => {
     const rnd = mulberry32(1337);
-    g.fillStyle = '#2f3d33'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#1d3325'; g.fillRect(0, 0, w, h);
     const rows = 4, rh = h / rows;
     for (let r = 0; r < rows; r++) {
       let x = -rnd() * 60;
       while (x < w) {
         const sw = 90 + rnd() * 90;
         const tone = 0.78 + rnd() * 0.52;
-        const base = [74, 90, 78].map(v => Math.min(255, v * tone) | 0);
+        const base = [42, 76, 56].map(v => Math.min(255, v * tone) | 0);
         g.fillStyle = 'rgb(' + base[0] + ',' + base[1] + ',' + base[2] + ')';
         g.beginPath();
         const inset = 3 + rnd() * 3, y0 = r * rh;
@@ -84,7 +84,7 @@ function makeTextures() {
       }
     }
     speckle(g, rnd, w, h, 900, ['#4c5e50', '#6d826e', '#33413a', '#82967e'], 1, 5, 0.5);
-    speckle(g, rnd, w, h, 260, ['#3f6b35', '#557f3e', '#2e5228', '#6d9a4b'], 2, 9, 0.55); // lumut
+    speckle(g, rnd, w, h, 340, ['#2a6e2c', '#438f38', '#1f5c26', '#5da344'], 2, 9, 0.5); // lumut
     speckle(g, rnd, w, h, 26, ['#7fa3ac', '#9dc0c8'], 8, 30, 0.15); // genangan
     cracks(g, rnd, w, h, 16, '#232e26', 0.7);
     cracks(g, rnd, w, h, 8, '#6d8272', 0.35);
@@ -94,13 +94,13 @@ function makeTextures() {
   // Dinding: susunan blok batu, lumut menebal ke atas.
   T.wall = canvasTex(256, 256, (g, w, h) => {
     const rnd = mulberry32(4242);
-    g.fillStyle = '#363f30'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#24351f'; g.fillRect(0, 0, w, h);
     const rows = 3, rh = h / rows;
     for (let r = 0; r < rows; r++) {
       let x = (r % 2) * -50 - rnd() * 20;
       while (x < w) {
         const sw = 80 + rnd() * 60, tone = 0.72 + rnd() * 0.62;
-        const base = [84, 90, 72].map(v => Math.min(255, v * tone) | 0);
+        const base = [50, 78, 42].map(v => Math.min(255, v * tone) | 0);
         g.fillStyle = 'rgb(' + base[0] + ',' + base[1] + ',' + base[2] + ')';
         g.fillRect(x + 3, r * rh + 3, sw - 6, rh - 6);
         g.fillStyle = 'rgba(220,235,210,0.16)'; g.fillRect(x + 3, r * rh + 3, sw - 6, 3);
@@ -112,7 +112,7 @@ function makeTextures() {
     for (let i = 0; i < 200; i++) { // lumut, rapat di atas
       const y = Math.pow(rnd(), 1.8) * h * 0.75;
       g.globalAlpha = 0.25 + rnd() * 0.45;
-      g.fillStyle = ['#40663a', '#578243', '#2e5228'][(rnd() * 3) | 0];
+      g.fillStyle = ['#2f7a2e', '#4da33c', '#1f5c26'][(rnd() * 3) | 0];
       g.beginPath(); g.ellipse(rnd() * w, y, 3 + rnd() * 12, 2 + rnd() * 6, 0, 0, 6.29); g.fill();
     }
     g.globalAlpha = 1;
@@ -204,11 +204,11 @@ function makeTextures() {
   // Langit senja hutan.
   T.sky = canvasTex(32, 512, (g, w, h) => {
     const grad = g.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, '#0d2530');
-    grad.addColorStop(0.38, '#26504a');
-    grad.addColorStop(0.62, '#4d6f4c');
-    grad.addColorStop(0.78, '#6b5433');
-    grad.addColorStop(0.9, '#9a6c38');
+    grad.addColorStop(0, '#14424e');
+    grad.addColorStop(0.38, '#2a6b57');
+    grad.addColorStop(0.62, '#5d9455');
+    grad.addColorStop(0.78, '#a87c3a');
+    grad.addColorStop(0.9, '#e0a24a');
     grad.addColorStop(1, '#2a2018');
     g.fillStyle = grad; g.fillRect(0, 0, w, h);
   });
@@ -221,28 +221,28 @@ function makeMaterials(T) {
     floor: std({ map: T.floor, roughness: 0.48, metalness: 0.08 }),
     earth: std({ color: 0x2e2114, roughness: 1 }),
     wall: std({ map: T.wall, roughness: 0.92, metalness: 0.0 }),
-    slab: std({ map: T.wall, color: 0x9dab84, roughness: 0.95 }),
-    moss: std({ color: 0x0a1a06, roughness: 1, flatShading: true }),
-    bark: std({ map: T.bark, color: 0x9a8a7a, roughness: 1 }),
-    barkDark: std({ color: 0x22301f, roughness: 1 }),
-    leaf: new THREE.MeshStandardMaterial({ map: T.leaf, color: 0x7e9478, alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.9 }),
-    brass: std({ color: 0x7c4d12, roughness: 0.5, metalness: 0.12, emissive: 0x140a01 }),
-    copper: std({ color: 0x4a2812, roughness: 0.48, metalness: 0.35, emissive: 0x0c0601 }),
+    slab: std({ map: T.wall, color: 0xb9c98e, roughness: 0.95 }),
+    moss: std({ color: 0x2a6626, roughness: 1, flatShading: true }),
+    bark: std({ map: T.bark, color: 0xc4a888, roughness: 1 }),
+    barkDark: std({ color: 0x2c4a2a, roughness: 1 }),
+    leaf: new THREE.MeshStandardMaterial({ map: T.leaf, color: 0x93c47c, alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.9 }),
+    brass: std({ color: 0x8a5510, roughness: 0.45, metalness: 0.35, emissive: 0x2e1802, emissiveIntensity: 0.4 }),
+    copper: std({ color: 0x9a521e, roughness: 0.4, metalness: 0.35, emissive: 0x2c1404, emissiveIntensity: 0.45 }),
     iron: std({ color: 0x3a3f42, roughness: 0.55, metalness: 0.6 }),
-    ceramic: std({ color: 0xffffff, roughness: 0.28, metalness: 0.02, emissive: 0x6b5f45, emissiveIntensity: 0.55 }),
-    railBar: std({ color: 0x2e1a08, roughness: 0.42, metalness: 0.45, emissive: 0x300a00, emissiveIntensity: 0.7 }),
+    ceramic: std({ color: 0xfff6e0, roughness: 0.25, metalness: 0.02, emissive: 0x8a7648, emissiveIntensity: 0.7 }),
+    railBar: std({ color: 0x6e3a0c, roughness: 0.42, metalness: 0.3, emissive: 0x992c00, emissiveIntensity: 0.6 }),
     stone: std({ map: T.wall, color: 0x8b9a80, roughness: 0.9 }),
-    gold: std({ color: 0xf2c14e, roughness: 0.25, metalness: 0.8, emissive: 0x3a2403 }),
+    gold: std({ color: 0xe8a81e, roughness: 0.3, metalness: 0.4, emissive: 0x5c3203, emissiveIntensity: 0.7 }),
     puddle: new THREE.MeshPhongMaterial({ color: 0x5d8a99, transparent: true, opacity: 0.1, shininess: 160, specular: 0xdff4ff }),
     pebble: std({ color: 0x3f4a42, roughness: 0.85, flatShading: true }),
-    mushroomCap: std({ color: 0x0d2f2a, emissive: 0x06584c, emissiveIntensity: 0.16, roughness: 0.6 }),
+    mushroomCap: std({ color: 0x14665a, emissive: 0x0a8a74, emissiveIntensity: 0.55, roughness: 0.6 }),
     mushroomStem: std({ color: 0xa89f88, roughness: 0.9 }),
-    railGlow: new THREE.MeshBasicMaterial({ color: 0xe81e02, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }),
-    railHalo: new THREE.MeshBasicMaterial({ color: 0xe81e00, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }),
-    glass: new THREE.MeshPhongMaterial({ color: 0xffa02e, emissive: 0xb85c04, transparent: true, opacity: 0.42, shininess: 140, specular: 0xfff2d0, side: THREE.DoubleSide, depthWrite: false }),
-    sap: new THREE.MeshPhongMaterial({ color: 0xffb03a, transparent: true, opacity: 0.26, shininess: 120, specular: 0xffe9b0, depthWrite: false }),
+    railGlow: new THREE.MeshBasicMaterial({ color: 0xff4d00, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }),
+    railHalo: new THREE.MeshBasicMaterial({ color: 0xff5a08, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false }),
+    glass: new THREE.MeshPhongMaterial({ color: 0xffa02e, emissive: 0xc46a06, transparent: true, opacity: 0.3, shininess: 140, specular: 0xfff2d0, side: THREE.DoubleSide, depthWrite: false }),
+    sap: new THREE.MeshPhongMaterial({ color: 0xff9a1e, transparent: true, opacity: 0.15, shininess: 120, specular: 0xffe9b0, depthWrite: false }),
     wing: new THREE.MeshBasicMaterial({ color: 0xdff2ff, transparent: true, opacity: 0.4, side: THREE.DoubleSide, depthWrite: false }),
-    curtain: new THREE.MeshBasicMaterial({ map: T.curtain, color: 0xffbe62, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
+    curtain: new THREE.MeshBasicMaterial({ map: T.curtain, color: 0xffc46b, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
   };
 }
 
@@ -413,6 +413,7 @@ function buildLantern(T, M) {
   const g = new THREE.Group();          // posisi lantai (x, 0, z)
   const body = new THREE.Group();       // melayang + miring
   body.position.y = 0.08;
+  body.scale.setScalar(1.42); // visual only; hitbox ring below stays true r=0.22
   g.add(body);
   const brass = M.brass;
 
@@ -452,16 +453,16 @@ function buildLantern(T, M) {
   const capPts = [];
   [[0.30, 0], [0.33, 0.05], [0.27, 0.14], [0.16, 0.22], [0.09, 0.26], [0.085, 0.34], [0.12, 0.37]].forEach(p => capPts.push(new THREE.Vector2(p[0], p[1])));
   const cap = new THREE.Mesh(new THREE.LatheGeometry(capPts, 22), brass);
-  cap.position.y = 0.76; cap.scale.set(0.45, 0.8, 0.45); cap.castShadow = true; body.add(cap);
+  cap.position.y = 0.76; cap.scale.set(0.88, 0.85, 0.88); cap.castShadow = true; body.add(cap);
   // gagang lengkung
-  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.018, 8, 24, Math.PI), brass);
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.016, 8, 24, Math.PI), brass);
   handle.position.y = 1.0; handle.rotation.y = 0.7; body.add(handle);
   const knob = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), M.gold);
-  knob.position.y = 1.26; body.add(knob);
+  knob.position.y = 1.13; body.add(knob);
 
   // kunang-kunang beruas di dalam
   const bug = new THREE.Group(); bug.position.y = 0.44; body.add(bug);
-  const abdomenMat = new THREE.MeshStandardMaterial({ color: 0xffb03a, emissive: 0xff9508, emissiveIntensity: 2.8, roughness: 0.4 });
+  const abdomenMat = new THREE.MeshStandardMaterial({ color: 0xe86a00, emissive: 0xc44d00, emissiveIntensity: 1.15, roughness: 0.4 });
   const abdomen = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 11), abdomenMat);
   abdomen.scale.set(1, 1.25, 1); abdomen.position.y = -0.05; bug.add(abdomen);
   const bandMat = new THREE.MeshStandardMaterial({ color: 0x5a3a14, roughness: 0.7 });
@@ -488,7 +489,7 @@ function buildLantern(T, M) {
     wing.rotation.set(-0.5, s * 0.5, s * 0.35);
     bug.add(wing); wings.push(wing);
   });
-  const glow = glowSprite(T, 0xffb347, 1.05, 0.3);
+  const glow = glowSprite(T, 0xffc46b, 1.5, 0.42);
   glow.position.y = 0.45; glow.renderOrder = 8; body.add(glow);
   const light = new THREE.PointLight(0xffab3d, 1.0, 7.5, 1.9);
   light.position.y = 0.55; body.add(light);
@@ -612,9 +613,9 @@ function buildExit(T, M) {
   // tirai cahaya + pijar fajar
   const curtain = new THREE.Mesh(new THREE.PlaneGeometry(1.95, 1.5), M.curtain);
   curtain.position.set(0, 0.78, 0.2); curtain.renderOrder = 7; g.add(curtain);
-  const glow = glowSprite(T, 0xffd98a, 2.15, 0.32);
+  const glow = glowSprite(T, 0xffd98a, 1.9, 0.28);
   glow.position.set(0, 1.05, 0.3); glow.renderOrder = 7; g.add(glow);
-  const light = new THREE.PointLight(0xffc46b, 1.15, 9, 1.5);
+  const light = new THREE.PointLight(0xffc46b, 0.7, 8, 1.5);
   light.position.set(0, 1.2, 0.4); g.add(light);
   // anak tangga batu + cincin emas
   const steps = new THREE.Mesh(mergeGeoms([
@@ -637,13 +638,13 @@ function buildArcGate(T, M, arc) {
     for (let i = 0; i < 5; i++) {
       coils.push(xform(new THREE.TorusGeometry(0.092, 0.026, 7, 16), p[0], 0.3 + i * 0.105, p[1], Math.PI / 2, 0, 0));
     }
-    terminals.push(xform(new THREE.SphereGeometry(0.08, 14, 11), p[0], 1.02, p[1]));
+    terminals.push(xform(new THREE.SphereGeometry(0.095, 14, 11), p[0], 1.02, p[1]));
     terminals.push(xform(new THREE.CylinderGeometry(0.03, 0.05, 0.12, 8), p[0], 0.93, p[1]));
   });
   const postMesh = new THREE.Mesh(mergeGeoms(posts), M.iron);
   postMesh.castShadow = true; g.add(postMesh);
   g.add(new THREE.Mesh(mergeGeoms(coils), M.copper));
-  const termMat = new THREE.MeshStandardMaterial({ color: 0xa8642e, emissive: 0x2fb9e8, emissiveIntensity: 0.1, roughness: 0.34, metalness: 0.75 });
+  const termMat = new THREE.MeshStandardMaterial({ color: 0x8a521e, emissive: 0x1e7ea8, emissiveIntensity: 0.25, roughness: 0.4, metalness: 0.35 });
   g.add(new THREE.Mesh(mergeGeoms(terminals), termMat));
   const glows = [[arc.x1, arc.y1], [arc.x2, arc.y2]].map(p => {
     const s = glowSprite(T, 0x9feaff, 0.55, 0.1);
@@ -664,7 +665,7 @@ function buildArcGate(T, M, arc) {
   const dotGeo = new THREE.BufferGeometry();
   dotGeo.setAttribute('position', new THREE.BufferAttribute(dotPos, 3));
   const dots = new THREE.Points(dotGeo, new THREE.PointsMaterial({
-    map: T.glow, color: 0x9feaff, size: 0.2, transparent: true, opacity: 0.95,
+    map: T.glow, color: 0xcdf4ff, size: 0.34, transparent: true, opacity: 0.95,
     blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true
   }));
   dots.frustumCulled = false; dots.renderOrder = 12; dots.visible = false; g.add(dots);
@@ -678,7 +679,7 @@ LA.createRenderer = function (wrapEl) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.16;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.domElement.style.display = 'block';
@@ -688,12 +689,12 @@ LA.createRenderer = function (wrapEl) {
 
   const scene = new THREE.Scene();
   scene.background = T.sky;
-  scene.fog = new THREE.Fog(0x24382c, 26, 62);
+  scene.fog = new THREE.Fog(0x2e5c3e, 30, 75);
   const camera = new THREE.PerspectiveCamera(32, 1.6, 0.1, 140);
 
-  const hemi = new THREE.HemisphereLight(0x9ccbb2, 0x33261a, 0.74);
+  const hemi = new THREE.HemisphereLight(0xb4e0c4, 0x40300f, 0.88);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xffdca6, 1.06);
+  const sun = new THREE.DirectionalLight(0xffdfa6, 1.28);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.left = -11; sun.shadow.camera.right = 11;
@@ -734,6 +735,7 @@ LA.createRenderer = function (wrapEl) {
   let vt = 0;                    // waktu visual
   let camTarget = { x: 6, y: 6 };
   let camDist = 15, camDistGoal = 15;
+  let exitPos = null, shotElev = null;
   let shake = 0, trailAcc = 0, sparkAcc = 0;
   let prevVel = { x: 0, y: 0 }, tiltX = 0, tiltZ = 0;
   let W = 960, H = 600;
@@ -809,20 +811,20 @@ LA.createRenderer = function (wrapEl) {
       _e.set(0, (r1 - 0.5) * 0.03, 0); _q.setFromEuler(_e);
       _m4.compose(_v.set(x + 0.5, 0, y + 0.5), _q, _s.set(1, ht, 1));
       wallsMesh.setMatrixAt(i, _m4);
-      if (r2 > 0.86) col.setHSL(0.09, 0.24, 0.56 + r1 * 0.18); // sesekali blok hangat
-      else col.setHSL(0.23 + r2 * 0.09, 0.12 + r1 * 0.16, 0.5 + r2 * 0.3);
+      if (r2 > 0.86) col.setHSL(0.09, 0.34, 0.6 + r1 * 0.16); // sesekali blok hangat
+      else col.setHSL(0.27 + r2 * 0.06, 0.28 + r1 * 0.16, 0.44 + r2 * 0.2);
       wallsMesh.setColorAt(i, col);
       _e.set((r1 - 0.5) * 0.07, (r2 - 0.5) * 0.09, (r2 - 0.5) * 0.07); _q.setFromEuler(_e);
       _m4.compose(_v.set(x + 0.5, ht + 0.03, y + 0.5), _q, _s.set(1, 1, 1));
       slabsMesh.setMatrixAt(i, _m4);
-      col.setHSL(0.16 + r1 * 0.1, 0.18 + r2 * 0.14, 0.64 + r1 * 0.24);
+      col.setHSL(0.23 + r1 * 0.07, 0.32 + r2 * 0.14, 0.54 + r1 * 0.18);
       slabsMesh.setColorAt(i, col);
       if (r1 > 0.7) {
         _e.set(0, r2 * 6.28, 0); _q.setFromEuler(_e);
         _m4.compose(_v.set(x + 0.5 + (r2 - 0.5) * 0.46, ht + 0.05, y + 0.5 + (r1 - 0.5) * 0.46), _q,
           _s.set(0.26 + r2 * 0.3, 0.17 + r1 * 0.14, 0.26 + r1 * 0.3));
         mossMesh.setMatrixAt(mossCount, _m4);
-        col.setHSL(0.29 + r2 * 0.07, 0.45, 0.18 + r1 * 0.18);
+        col.setHSL(0.3 + r2 * 0.06, 0.55, 0.42 + r1 * 0.2);
         mossMesh.setColorAt(mossCount, col);
         mossCount++;
       }
@@ -957,18 +959,18 @@ LA.createRenderer = function (wrapEl) {
         const dx = r.x2 - r.x1, dy = r.y2 - r.y1;
         const len = Math.hypot(dx, dy) || 0.0001;
         const nx = -dy / len, ny = dx / len;
-        [-0.11, 0.11].forEach(off => {
-          bars.push(tubeBetween(r.x1 + nx * off, 0.18, r.y1 + ny * off, r.x2 + nx * off, 0.18, r.y2 + ny * off, 0.052, 8));
+        [-0.13, 0.13].forEach(off => {
+          bars.push(tubeBetween(r.x1 + nx * off, 0.19, r.y1 + ny * off, r.x2 + nx * off, 0.19, r.y2 + ny * off, 0.068, 9));
         });
-        glows.push(tubeBetween(r.x1, 0.2, r.y1, r.x2, 0.2, r.y2, 0.030, 7));
-        halos.push(tubeBetween(r.x1, 0.19, r.y1, r.x2, 0.19, r.y2, 0.045, 7));
+        glows.push(tubeBetween(r.x1, 0.21, r.y1, r.x2, 0.21, r.y2, 0.026, 8));
+        halos.push(tubeBetween(r.x1, 0.2, r.y1, r.x2, 0.2, r.y2, 0.062, 8));
         const nPost = Math.max(2, Math.round(len) + 1);
         for (let i = 0; i < nPost; i++) {
           const t = nPost === 1 ? 0 : i / (nPost - 1);
           const px = r.x1 + dx * t, py = r.y1 + dy * t;
           posts.push(xform(new THREE.CylinderGeometry(0.032, 0.045, 0.17, 7), px, 0.085, py));
           posts.push(xform(new THREE.BoxGeometry(0.34, 0.04, 0.08), px, 0.135, py, 0, -Math.atan2(dy, dx), 0));
-          [-0.11, 0.11].forEach(off => {
+          [-0.13, 0.13].forEach(off => {
             insulators.push(xform(new THREE.CylinderGeometry(0.064, 0.078, 0.095, 9), px + nx * off, 0.15, py + ny * off));
           });
         }
@@ -1024,6 +1026,7 @@ LA.createRenderer = function (wrapEl) {
     levelGroup.add(startRing);
 
     const exit = centerOf(parsed.exit);
+    exitPos = { x: exit.x, y: exit.y };
     exitObj = buildExit(T, M);
     exitObj.group.position.set(exit.x, 0, exit.y);
     levelGroup.add(exitObj.group);
@@ -1136,11 +1139,11 @@ LA.createRenderer = function (wrapEl) {
     tiltZ += (tiltGoalZ - tiltZ) * kTilt;
     lantern.body.rotation.set(tiltX, Math.sin(vt * 0.7) * 0.06, tiltZ);
     const pulse = 0.82 + 0.18 * Math.sin(vt * 5.2) + 0.08 * Math.sin(vt * 13.7);
-    lantern.abdomenMat.emissiveIntensity = 3.4 * pulse;
+    lantern.abdomenMat.emissiveIntensity = 1.25 * pulse;
     lantern.abdomen.scale.set(1, 1.25 * (0.96 + 0.05 * Math.sin(vt * 5.2)), 1);
-    lantern.glow.material.opacity = 0.22 * pulse + 0.05;
-    lantern.glow.scale.setScalar(1.05 + 0.11 * Math.sin(vt * 5.2));
-    lantern.light.intensity = 1.1 * pulse + 0.15;
+    lantern.glow.material.opacity = 0.24 * pulse + 0.05;
+    lantern.glow.scale.setScalar(1.5 + 0.16 * Math.sin(vt * 5.2));
+    lantern.light.intensity = 0.95 * pulse + 0.15;
     lantern.bug.position.y = 0.44 + Math.sin(vt * 3.4) * 0.02;
     lantern.bug.rotation.y = Math.sin(vt * 1.1) * 0.35;
     const flap = Math.sin(vt * 34) * 0.55;
@@ -1190,8 +1193,8 @@ LA.createRenderer = function (wrapEl) {
       lantern.dangerArc.rotation.y = -Math.atan2(near.y - pos.y, near.x - pos.x);
     }
     /* rel glow berdenyut, makin terang saat dekat */
-    M.railGlow.opacity = Math.min(1, 0.74 + 0.12 * Math.sin(vt * 7.3) + dangerF * 0.16);
-    M.railHalo.opacity = 0.15 + 0.06 * Math.sin(vt * 5.1) + dangerF * 0.14;
+    M.railGlow.opacity = Math.min(1, 0.72 + 0.1 * Math.sin(vt * 7.3) + dangerF * 0.15);
+    M.railHalo.opacity = 0.08 + 0.04 * Math.sin(vt * 5.1) + dangerF * 0.1;
     if (rails.length) {
       sparkAcc += dt * (13 + dangerF * 22);
       while (sparkAcc >= 1) {
@@ -1257,7 +1260,7 @@ LA.createRenderer = function (wrapEl) {
       } else {
         gate.line.visible = false; gate.dots.visible = false;
         gate.termMat.emissiveIntensity = 0.1 + 0.05 * Math.sin(vt * 2.4 + gi);
-        gate.glows.forEach(s => { s.material.opacity = 0.1; s.scale.setScalar(0.55); });
+        gate.glows.forEach(s => { s.material.opacity = 0.05; s.scale.setScalar(0.42); });
       }
     });
     if (!arcLightSet) arcLight.intensity = 0;
@@ -1267,7 +1270,7 @@ LA.createRenderer = function (wrapEl) {
         (sim && sim.checkpointIndex != null && i < sim.checkpointIndex);
       cp.litT = clamp(cp.litT + (lit ? dt * 2.4 : -dt * 3), 0, 1);
       const f = cp.litT;
-      cp.coreMat.emissiveIntensity = 0.12 + f * (1.7 + 0.35 * Math.sin(vt * 6 + i * 2));
+      cp.coreMat.emissiveIntensity = 0.12 + f * (1.05 + 0.25 * Math.sin(vt * 6 + i * 2));
       cp.flame.material.opacity = f * (0.44 + 0.1 * Math.sin(vt * 7.3 + i));
       cp.flame.scale.setScalar(0.9 + f * 0.3 + 0.08 * Math.sin(vt * 5.1 + i));
       cp.ringMat.opacity = 0.16 + f * 0.55;
@@ -1286,9 +1289,9 @@ LA.createRenderer = function (wrapEl) {
     });
     /* gerbang fajar */
     if (exitObj) {
-      exitObj.curtain.material.opacity = 0.62 + 0.12 * Math.sin(vt * 2.2);
-      exitObj.glow.material.opacity = 0.42 + 0.1 * Math.sin(vt * 1.8);
-      exitObj.glow.scale.setScalar(2.1 + 0.2 * Math.sin(vt * 1.8));
+      exitObj.curtain.material.opacity = 0.46 + 0.08 * Math.sin(vt * 2.2);
+      exitObj.glow.material.opacity = 0.27 + 0.07 * Math.sin(vt * 1.8);
+      exitObj.glow.scale.setScalar(1.9 + 0.16 * Math.sin(vt * 1.8));
     }
     /* kunang ambient */
     if (G) {
@@ -1328,7 +1331,32 @@ LA.createRenderer = function (wrapEl) {
         goalX = loX <= hiX ? clamp(goalX, loX, hiX) : G.w / 2;
         goalY = loY <= hiY ? clamp(goalY, loY, hiY) : G.h / 2;
       }
-      scene.fog.near = 26; scene.fog.far = 62;
+      scene.fog.near = 30; scene.fog.far = 75;
+    }
+    shotElev = null;
+    if (typeof opts.shot === 'string' && opts.shot !== 'menu') {
+      // Screenshot framing: low, close, lantern large in frame with the
+      // hazard and the dawn gate whole — never cropped at the edge.
+      if ((opts.shot === 'cover' || opts.shot === 'win') && exitPos) {
+        const t = opts.shot === 'cover' ? 0.5 : 0.28;
+        goalX = pos.x + (exitPos.x - pos.x) * t;
+        goalY = pos.y + (exitPos.y - pos.y) * t;
+        camDistGoal = opts.shot === 'cover' ? 10.6 : 9.6;
+        shotElev = opts.shot === 'cover' ? 50 : 56;
+      } else if (opts.shot === 'arc' && arcGates.length) {
+        let best = null, bd = 1e9;
+        arcGates.forEach(g => {
+          const mx = (g.arc.x1 + g.arc.x2) / 2, my = (g.arc.y1 + g.arc.y2) / 2;
+          const d = Math.hypot(mx - pos.x, my - pos.y);
+          if (d < bd) { bd = d; best = { x: mx, y: my }; }
+        });
+        if (best) {
+          goalX = pos.x + (best.x - pos.x) * 0.45;
+          goalY = pos.y + (best.y - pos.y) * 0.45;
+          camDistGoal = 8.4;
+          shotElev = 48;
+        }
+      }
     }
     const kCam = opts.shot ? 1 : 1 - Math.exp(-dt * (opts.preview ? 2.2 : 4.6));
     camTarget.x += (goalX - camTarget.x) * kCam;
@@ -1337,7 +1365,7 @@ LA.createRenderer = function (wrapEl) {
     shake = Math.max(0, shake - dt * 1.7);
     const shX = (!opts.reduceFlash && shake > 0) ? Math.sin(vt * 71) * shake * 0.14 : 0;
     const shY = (!opts.reduceFlash && shake > 0) ? Math.cos(vt * 83) * shake * 0.1 : 0;
-    const elev = 65 * Math.PI / 180;
+    const elev = (shotElev || 65) * Math.PI / 180;
     camera.position.set(
       camTarget.x + shX,
       camDist * Math.sin(elev) + shY,

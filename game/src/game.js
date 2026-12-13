@@ -306,7 +306,7 @@
     if (shell.sim) {
       renderer.frame(shell.sim, dt, {
         preview: shell.mode === 'preview',
-        shot: !!shell.shot,
+        shot: shell.shot || false,
         reduceFlash: !!save.reduceFlash,
       });
       drawHud();
@@ -448,7 +448,7 @@
       // filled from driving the whole course first.
       var lvl2 = 2;
       var parsed2 = LA.parseLevel(LA.LEVELS[lvl2]);
-      var arc = parsed2.arcs[parsed2.arcs.length - 1];
+      var arc = parsed2.arcs[0];
       var ax = arc.x + 0.5, ay = arc.y + 0.5;
       var toolUsed = false;
       autopilot(lvl2, parsed2.exit, 120 * 90, {
@@ -460,17 +460,22 @@
         },
         stopWhen: function (sim) {
           var d = Math.hypot(sim.pos.x - ax, sim.pos.y - ay);
-          return d < 3.4 && sim.arcPhase(arc) !== 'off';
+          return d < 3.4 && sim.arcPhase(arc) === 'on';
         },
       });
     } else if (name === 'menu') {
       toMenu();
     } else if (name === 'win') {
-      // Honest finish: autopilot drives level I to the dawn gate. No
-      // teleport fallback — if it cannot finish, the shot is wrong.
+      // Dawn gate whole in frame: autopilot drives level I almost to the
+      // gate and stops short, lantern in the foreground, no overlay.
       var lvl4 = 0;
       var parsed4 = LA.parseLevel(LA.LEVELS[lvl4]);
-      autopilot(lvl4, parsed4.exit, 120 * 90, {});
+      var ex = parsed4.exit.x + 0.5, ey = parsed4.exit.y + 0.5;
+      autopilot(lvl4, parsed4.exit, 120 * 90, {
+        stopWhen: function (sim) {
+          return Math.hypot(sim.pos.x - ex, sim.pos.y - ey) < 3.1;
+        },
+      });
     }
     hud.tutorial('');
     hud.banner('', '', 'info');
@@ -479,7 +484,7 @@
     // steady-state sparks, not a frozen explosion.
     renderer.ageParticles(1.3);
     for (var fi = 0; fi < 6; fi++) {
-      renderer.frame(shell.sim, 0.05, { preview: false, shot: true, reduceFlash: false });
+      renderer.frame(shell.sim, 0.05, { preview: false, shot: name, reduceFlash: false });
     }
     document.title = 'SHOT-READY ' + name;
   }

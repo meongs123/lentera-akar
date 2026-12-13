@@ -1,12 +1,12 @@
-# lentera-akar
+# The Firefly and the Live Rails
 
 [![make.fun · best-maze-game-20261212-1200](https://make.fun/badge/best-maze-game-20261212-1200.svg)](https://make.fun/bounty/best-maze-game-20261212-1200?utm_source=github&utm_medium=readme&utm_campaign=best-maze-game-20261212-1200)
 [![rank](https://make.fun/badge/best-maze-game-20261212-1200/meongs123/lentera-akar/rank.svg)](https://make.fun/bounty/best-maze-game-20261212-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-maze-game-20261212-1200)
 [![reward](https://make.fun/badge/best-maze-game-20261212-1200/meongs123/lentera-akar/reward.svg)](https://make.fun/bounty/best-maze-game-20261212-1200?utm_source=github&utm_medium=readme&utm_campaign=best-maze-game-20261212-1200)
 
-**LENTERA AKAR — jangan sentuh rel berarus.** Guide a firefly lantern
-through mossy root channels without brushing the live brass rails, light
-the stone checkpoints, and open the dawn gate. Fast is easy; fast and
+**Every rail zap costs +3 seconds.** Guide a firefly lantern (Lentera
+Akar) through mossy root channels without brushing the live brass
+rails, light the stone checkpoints, and open the dawn gate. Fast is easy; fast and
 clean is the game. Five handcrafted levels, a fog-of-war root map that
 fills as you go, arc gates that hum before they strike, Getah Pelindung
 sap-shields hidden in dead ends, and every run timed to a tenth of a
